@@ -98,6 +98,7 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - Without a login it answers 401 instead of redirecting. Writes need the token from `GET /api/csrf` in the header it names.
 - Errors are `ProblemDetail` JSON, whose `detail` is a Korean message for the user where the app sets one
   (`ApiExceptionHandler`, which applies only to `@RestController`).
+- Take ISBNs as `@Isbn13 String`, which rejects anything but 13 digits before an external API is called.
 - Return `BookResponse`, `CommentView` or `UserSummary`, never an entity or `BookDTO`.
 
 **Views:** some endpoints return Thymeleaf fragments that page scripts swap into the DOM (`/libraries` returns

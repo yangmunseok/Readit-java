@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import org.spring.createa.demoproject.Isbn13;
 import org.spring.createa.demoproject.comment.CommentAccessDeniedException;
 import org.spring.createa.demoproject.comment.CommentNotFoundException;
 import org.spring.createa.demoproject.comment.CommentService;
@@ -39,7 +40,7 @@ public class CommentApiController {
   }
 
   @GetMapping
-  List<CommentView> list(@RequestParam String isbn13, @CurrentUser UserSummary user) {
+  List<CommentView> list(@RequestParam @Isbn13 String isbn13, @CurrentUser UserSummary user) {
     return commentService.findCommentsByIsbn13(isbn13, user.id());
   }
 
@@ -80,7 +81,7 @@ public class CommentApiController {
   }
 
   record CreateRequest(
-      @NotBlank(message = "책 정보가 없습니다.") String isbn13,
+      @Isbn13 String isbn13,
       @NotBlank(message = "내용을 입력해 주세요.")
       @Size(max = 255, message = "내용은 255자까지 쓸 수 있습니다.") String content,
       @NotNull(message = "별점을 선택해 주세요.")

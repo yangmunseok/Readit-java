@@ -2,6 +2,8 @@ package org.spring.createa.demoproject;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -172,12 +174,29 @@ public class JsonApiTest {
   @Test
   @DisplayName("없는 책은 404, 외부 API 장애는 502이고 기록되지 않는다")
   void detailFailures() {
-    when(externalBookService.findBookByIsbn("none")).thenThrow(new NoSuchElementException());
-    when(externalBookService.findBookByIsbn("down")).thenThrow(new RestClientException("down"));
+    when(externalBookService.findBookByIsbn("9780000000000")).thenThrow(new NoSuchElementException());
+    when(externalBookService.findBookByIsbn("9780000000001")).thenThrow(new RestClientException("down"));
 
-    assertThat(get("/api/books/none")).hasStatus(404);
-    assertThat(get("/api/books/down")).hasStatus(502);
+    assertThat(get("/api/books/9780000000000")).hasStatus(404);
+    assertThat(get("/api/books/9780000000001")).hasStatus(502);
     assertThat(viewHistoryService.findRecentIsbns(me.getId())).isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"abc", "978893643426", "97889364342670", "978893643426X"})
+  @DisplayName("ISBN이 숫자 13자리가 아니면 외부 API를 부르지 않고 400을 돌려준다")
+  void invalidIsbn(String isbn) {
+    String message = "ISBN은 숫자 13자리여야 합니다.";
+
+    for (String uri : List.of("/api/books/" + isbn, "/api/comments?isbn13=" + isbn,
+        "/api/books/" + isbn + "/libraries?region=11&dtlRegion=11010")) {
+      assertThat(get(uri)).hasStatus(400).bodyJson().extractingPath("$.detail").isEqualTo(message);
+    }
+    assertThat(send(HttpMethod.POST, "/api/comments", comment("재밌네요", 3).replace(ISBN, isbn)))
+        .hasStatus(400).bodyJson().extractingPath("$.detail").isEqualTo(message);
+
+    verify(externalBookService, never()).findBookByIsbn(any());
+    verify(externalBookService, never()).findOwnerLibraries(any(), any(), any());
   }
 
   @Test

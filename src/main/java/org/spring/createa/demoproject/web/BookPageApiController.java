@@ -2,6 +2,7 @@ package org.spring.createa.demoproject.web;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import org.spring.createa.demoproject.Isbn13;
 import org.spring.createa.demoproject.book.BookResponse;
 import org.spring.createa.demoproject.book.ExternalBookService;
 import org.spring.createa.demoproject.history.ViewHistoryService;
@@ -29,7 +30,7 @@ public class BookPageApiController {
   }
 
   @GetMapping("/api/books/{isbn13}")
-  BookResponse book(@PathVariable String isbn13, @CurrentUser UserSummary user) {
+  BookResponse book(@PathVariable @Isbn13 String isbn13, @CurrentUser UserSummary user) {
     BookResponse book;
     try {
       book = BookResponse.from(externalBookService.findBookByIsbn(isbn13));

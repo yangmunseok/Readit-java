@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import java.util.Arrays;
 import java.util.List;
+import org.spring.createa.demoproject.Isbn13;
 import org.spring.createa.demoproject.book.BookResponse;
 import org.spring.createa.demoproject.book.BookSearchResult;
 import org.spring.createa.demoproject.book.Category;
@@ -48,7 +49,7 @@ public class BookApiController {
   }
 
   @GetMapping("/{isbn13}/libraries")
-  List<Library> libraries(@PathVariable String isbn13, @RequestParam String region,
+  List<Library> libraries(@PathVariable @Isbn13 String isbn13, @RequestParam String region,
       @RequestParam String dtlRegion) {
     return externalBookService.findOwnerLibraries(isbn13, region, dtlRegion);
   }
