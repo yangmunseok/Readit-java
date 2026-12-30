@@ -17,6 +17,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.service.registry.HttpServiceGroup;
 import org.springframework.web.service.registry.HttpServiceGroupConfigurer.ClientCallback;
 import org.springframework.web.service.registry.HttpServiceGroupConfigurer.Groups;
+import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(OutputCaptureExtension.class)
 class HttpClientConfigTest {
@@ -49,6 +50,6 @@ class HttpClientConfigTest {
       return null;
     }).when(groups).forEachClient(any(ClientCallback.class));
 
-    new HttpClientConfig().groupConfigurer().configureGroups(groups);
+    new HttpClientConfig().groupConfigurer(JsonMapper.shared()).configureGroups(groups);
   }
 }

@@ -3,21 +3,21 @@
 
 @font-face {
   font-family: 'Pretendard';
-  src: url('../../resources/static/fonts/Pretendard-Medium.woff') format('woff');
+  src: url('/fonts/Pretendard-Medium.woff') format('woff');
   font-weight: 500;
   font-style: normal;
 }
 
 @font-face {
   font-family: 'Pretendard';
-  src: url('../../resources/static/fonts/Pretendard-Bold.woff') format('woff');
+  src: url('/fonts/Pretendard-Bold.woff') format('woff');
   font-weight: 700;
   font-style: normal;
 }
 
 @font-face {
   font-family: 'Pretendard';
-  src: url('../../resources/static/fonts/Pretendard-Black.woff') format('woff');
+  src: url('/fonts/Pretendard-Black.woff') format('woff');
   font-weight: 900;
   font-style: normal;
 }

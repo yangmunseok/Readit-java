@@ -23,8 +23,8 @@ class SpaControllerTest {
   @Test
   @DisplayName("React 화면은 로그인해야 볼 수 있다")
   void servesReactAppAfterLogin() {
-    assertThat(mvc.get().uri("/app").with(user("tester")))
+    assertThat(mvc.get().uri("/books/9788936434267").with(user("tester")))
         .hasForwardedUrl("/app/index.html");
-    assertThat(mvc.get().uri("/app").accept(MediaType.TEXT_HTML)).hasStatus3xxRedirection();
+    assertThat(mvc.get().uri("/books/9788936434267").accept(MediaType.TEXT_HTML)).hasStatus3xxRedirection();
   }
 }
