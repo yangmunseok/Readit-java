@@ -18,7 +18,7 @@ Tailwind v4. User-facing messages are in Korean.
 Tailwind: `src/main/resources/static/app.css` is generated but committed. After changing classes in templates, rebuild
 it from `src/main/frontend` with `npm run build` (or `npm run watch`). Maven does not do this.
 
-No linter is configured.
+No linter is configured. CI (`.github/workflows/test.yml`) runs every test except `ReaditTests`; the Docker build skips tests.
 
 ### Environment variables
 
