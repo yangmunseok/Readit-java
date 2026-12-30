@@ -12,7 +12,8 @@ public class LoggingAspect {
 
   private Logger logger = Logger.getLogger(LoggingAspect.class.getName());
 
-  @Around("execution(* org.spring.createa.demoproject.controller.*.*(..))")
+  @Around("within(org.spring.createa.demoproject..*) "
+      + "&& within(@org.springframework.stereotype.Controller *)")
   public Object controllerLog(ProceedingJoinPoint joinPoint) throws Throwable {
     logger.info(joinPoint.getSignature().getName() + " invoked");
     return joinPoint.proceed();

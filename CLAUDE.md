@@ -43,8 +43,22 @@ loads: export it or use the IDE run configuration.
 
 ## Architecture
 
+**Modules** are the direct subpackages of `org.spring.createa.demoproject`:
+
+- `user`: accounts, login and the security configuration.
+- `book`: search, ranking, recommendations and libraries. Depends on no other module.
+- `comment`: reviews and likes. Depends on `user` only.
+- `web`: pages that combine modules (home, book detail). No module may depend on it.
+
+A module's root package is its public API; other modules must not use its `internal` package. When a page needs data from
+several modules, compose it in `web` instead of making the modules call each other. Books are identified across modules by
+`isbn13`.
+
+Planned: a `price` module that crawls bookstore pages for the lowest price. It should take an `isbn13`, depend on no other
+module, and be combined with book details in `web`.
+
 **Book data is not stored locally.** Books come from external APIs as `BookDTO`, and only `User` and `Comment` are
-persisted in practice. Comments reference books by `isbn13` string, with no foreign key. `domain.Category` maps Korean
+persisted in practice. Comments reference books by `isbn13` string, with no foreign key. `book.Category` maps Korean
 ranking labels to KDC codes.
 
 **External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
@@ -53,7 +67,7 @@ ranking labels to KDC codes.
 - Kakao: book search.
 - Data4Library (도서관 정보나루): book details, recommendations, libraries holding a book, popular loans.
 
-Response records in `dto/response` convert each API's shape to `BookDTO`.
+Response records in `book.internal` convert each API's shape to `BookDTO`.
 
 **Ranking cache:** `getTop100LoanedBooks` reads the Caffeine `LoadingCache<Category, List<BookDTO>>` bean in
 `CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup, so a
@@ -63,8 +77,8 @@ ranking API failure can stop the app from booting. Search results are not cached
 `CustomOidcUserService` registers OIDC users on first login. Everything requires login except the paths listed in
 `SecurityConfig`; `/js/**` is not listed, so scripts on public pages need to be inline or added there.
 
-**The `User` in controllers:** `BookController` and `CommentController` expose the session's `User` through an
-`@ModelAttribute` method.
+**The `User` in controllers:** `HomeController`, `BookDetailController` and `CommentController` expose the session's
+`User` through an `@ModelAttribute` method.
 
 - It is a detached object kept in the session. `addSearchHistory` changes only that copy, so the history behind
   recommendations is lost when the session ends.
