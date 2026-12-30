@@ -1,0 +1,26 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { ApiError } from '@/lib/api'
+import { WelcomePage } from '@/pages/WelcomePage'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // 4xx는 다시 보내도 결과가 같으므로 재시도하지 않는다.
+      retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2,
+    },
+  },
+})
+
+// 화면을 추가하면 Spring의 SpaController에도 같은 주소를 추가한다.
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/app" element={<WelcomePage />} />
+        </Routes>
+      </BrowserRouter>
+    </QueryClientProvider>
+  )
+}
