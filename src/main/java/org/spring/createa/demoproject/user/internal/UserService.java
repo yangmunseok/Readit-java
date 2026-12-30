@@ -1,6 +1,5 @@
-package org.spring.createa.demoproject.user;
+package org.spring.createa.demoproject.user.internal;
 
-import org.spring.createa.demoproject.user.internal.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

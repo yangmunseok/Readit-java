@@ -9,10 +9,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.spring.createa.demoproject.comment.internal.Comment;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
-import org.spring.createa.demoproject.user.User;
-import org.spring.createa.demoproject.user.UserService;
+import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
+import org.spring.createa.demoproject.user.internal.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -38,7 +39,7 @@ public class CommentTest {
 
   User user = new User("tester@mail.com", "name", "user", "local", "pass");
   User anotherUser = new User("hacker@mail.com", "hacker", "user", "local", "pass");
-  Comment comment = new Comment("9791198363510", "재밌네요", 3, user);
+  Comment comment = new Comment("9791198363510", "재밌네요", 3, null);
 
   @BeforeEach
   void init() {
@@ -51,14 +52,15 @@ public class CommentTest {
     userService.register(user);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
-    Comment savedComment = commentService.findCommentById(savedCommentId);
+    CommentView savedComment = commentService.findCommentById(savedCommentId,
+        user.getId());
 
-    assertThat(savedComment.getIsbn13()).isEqualTo(comment.getIsbn13());
-    assertThat(savedComment.getContent()).isEqualTo(comment.getContent());
-    assertThat(savedComment.getScore()).isEqualTo(comment.getScore());
-    assertThat(savedComment.getLikes()).isEqualTo(0);
+    assertThat(savedComment.isbn13()).isEqualTo(comment.getIsbn13());
+    assertThat(savedComment.content()).isEqualTo(comment.getContent());
+    assertThat(savedComment.score()).isEqualTo(comment.getScore());
+    assertThat(savedComment.likes()).isEqualTo(0);
   }
 
   @Test
@@ -66,11 +68,14 @@ public class CommentTest {
     userService.register(user);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
-    Comment savedComment = commentService.findCommentById(savedCommentId);
+    CommentView savedComment = commentService.findCommentById(savedCommentId,
+        user.getId());
 
-    assertThat(savedComment.getCommenter()).isEqualTo(user);
+    assertThat(savedComment.commenterName()).isEqualTo(user.getName());
+    assertThat(savedComment.mine()).isTrue();
+    assertThat(commentService.findCommentById(savedCommentId, user.getId() + 1).mine()).isFalse();
   }
 
   @ParameterizedTest
@@ -79,10 +84,10 @@ public class CommentTest {
     userService.register(user);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
-    Comment patchedComment = commentService.patchComment(savedCommentId, null, score, user);
-    assertThat(patchedComment.getScore()).isEqualTo(score);
+    CommentView patchedComment = commentService.patchComment(savedCommentId, null, score, user.getId());
+    assertThat(patchedComment.score()).isEqualTo(score);
   }
 
   @ParameterizedTest
@@ -91,10 +96,10 @@ public class CommentTest {
     userService.register(user);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
     assertThatThrownBy(
-        () -> commentService.patchComment(savedCommentId, null, score, user)).isInstanceOf(
+        () -> commentService.patchComment(savedCommentId, null, score, user.getId())).isInstanceOf(
         ConstraintViolationException.class);
   }
 
@@ -104,12 +109,13 @@ public class CommentTest {
     userService.register(anotherUser);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
-    commentService.patchComment(savedCommentId, "안녕", 5, user);
+    commentService.patchComment(savedCommentId, "안녕", 5, user.getId());
 
-    Comment savedComment = commentService.findCommentById(savedCommentId);
-    assertThat(savedComment.getContent()).isEqualTo("안녕");
+    CommentView savedComment = commentService.findCommentById(savedCommentId,
+        user.getId());
+    assertThat(savedComment.content()).isEqualTo("안녕");
   }
 
   @Test
@@ -118,11 +124,12 @@ public class CommentTest {
     userService.register(anotherUser);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
-    commentService.deleteCommentById(savedCommentId, user);
+    commentService.deleteCommentById(savedCommentId, user.getId());
 
-    Comment savedComment = commentService.findCommentById(savedCommentId);
+    CommentView savedComment = commentService.findCommentById(savedCommentId,
+        user.getId());
 
     assertThat(savedComment).isNull();
   }
@@ -133,11 +140,11 @@ public class CommentTest {
     userService.register(anotherUser);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
     assertThatThrownBy(
         () -> commentService.patchComment(savedCommentId, "haha! I hacked your comment", 5,
-            anotherUser)).isInstanceOf(
+            anotherUser.getId())).isInstanceOf(
         CommentAccessDeniedException.class);
   }
 
@@ -147,10 +154,10 @@ public class CommentTest {
     userService.register(anotherUser);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
     assertThatThrownBy(
-        () -> commentService.deleteCommentById(savedCommentId, anotherUser)).isInstanceOf(
+        () -> commentService.deleteCommentById(savedCommentId, anotherUser.getId())).isInstanceOf(
         CommentAccessDeniedException.class);
   }
 
@@ -160,17 +167,16 @@ public class CommentTest {
     userService.register(user);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
     for (int i = 0; i < repeat; i++) {
-      commentService.likeOrUnlikeComment(savedCommentId, user);
+      commentService.likeOrUnlikeComment(savedCommentId, user.getId());
     }
 
-    Comment savedComment = commentService.findCommentByIdWithCommenterAndLiker(savedCommentId);
+    CommentView savedComment = commentService.findCommentById(savedCommentId, user.getId());
 
-    assertThat(savedComment.getLiker().size()).isEqualTo(1);
-    assertThat(savedComment.getLikes()).isEqualTo(1);
-    assertThat(savedComment.getLiker().contains(user)).isTrue();
+    assertThat(savedComment.likes()).isEqualTo(1);
+    assertThat(savedComment.liked()).isTrue();
   }
 
   @Test
@@ -178,9 +184,9 @@ public class CommentTest {
   void likeUsesExistingColumns() {
     userService.register(user);
     int commentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
-    commentService.likeOrUnlikeComment(commentId, user);
+    commentService.likeOrUnlikeComment(commentId, user.getId());
 
     Integer rows = jdbcTemplate.queryForObject(
         "select count(*) from comments_liker where like_id = ? and liker_id = ?",
@@ -194,14 +200,15 @@ public class CommentTest {
     userService.register(user);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
     for (int i = 0; i < repeat; i++) {
-      commentService.likeOrUnlikeComment(savedCommentId, user);
+      commentService.likeOrUnlikeComment(savedCommentId, user.getId());
     }
 
-    Comment savedComment = commentService.findCommentByIdWithCommenterAndLiker(savedCommentId);
-    assertThat(savedComment.getLiker().isEmpty()).isTrue();
+    CommentView savedComment = commentService.findCommentById(savedCommentId, user.getId());
+    assertThat(savedComment.likes()).isZero();
+    assertThat(savedComment.liked()).isFalse();
   }
 
   @ParameterizedTest
@@ -211,19 +218,19 @@ public class CommentTest {
     userService.register(anotherUser);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
     for (int i = 0; i < repeat; i++) {
-      commentService.likeOrUnlikeComment(savedCommentId, user);
-      commentService.likeOrUnlikeComment(savedCommentId, anotherUser);
+      commentService.likeOrUnlikeComment(savedCommentId, user.getId());
+      commentService.likeOrUnlikeComment(savedCommentId, anotherUser.getId());
     }
 
-    Comment savedComment = commentService.findCommentByIdWithCommenterAndLiker(savedCommentId);
+    CommentView savedComment = commentService.findCommentById(savedCommentId, user.getId());
 
-    assertThat(savedComment.getLiker().size()).isEqualTo(2);
-    assertThat(savedComment.getLikes()).isEqualTo(2);
-    assertThat(savedComment.getLiker().contains(user)).isTrue();
-    assertThat(savedComment.getLiker().contains(anotherUser)).isTrue();
+    assertThat(savedComment.likes()).isEqualTo(2);
+    assertThat(savedComment.liked()).isTrue();
+    assertThat(commentService.findCommentById(savedCommentId, anotherUser.getId()).liked())
+        .isTrue();
   }
 
   @ParameterizedTest
@@ -233,15 +240,16 @@ public class CommentTest {
     userService.register(anotherUser);
 
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), user).getId();
+        comment.getScore(), user.getId()).id();
 
     for (int i = 0; i < repeat; i++) {
-      commentService.likeOrUnlikeComment(savedCommentId, user);
-      commentService.likeOrUnlikeComment(savedCommentId, anotherUser);
+      commentService.likeOrUnlikeComment(savedCommentId, user.getId());
+      commentService.likeOrUnlikeComment(savedCommentId, anotherUser.getId());
     }
 
-    Comment savedComment = commentService.findCommentByIdWithCommenterAndLiker(savedCommentId);
-    assertThat(savedComment.getLiker().isEmpty()).isTrue();
+    CommentView savedComment = commentService.findCommentById(savedCommentId, user.getId());
+    assertThat(savedComment.likes()).isZero();
+    assertThat(savedComment.liked()).isFalse();
   }
 
 }

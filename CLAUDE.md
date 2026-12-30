@@ -61,7 +61,7 @@ Planned: a `price` module that crawls bookstore pages for the lowest price. It s
 module, and be combined with book details in `web`.
 
 **Book data is not stored locally.** Books come from external APIs as `BookDTO`, and only `User` and `Comment` are
-persisted in practice. Comments reference books by `isbn13` string, with no foreign key. `book.Category` maps Korean
+persisted. Comments reference books by `isbn13` string, with no foreign key. `book.Category` maps Korean
 ranking labels to KDC codes.
 
 **External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
@@ -80,14 +80,13 @@ ranking API failure can stop the app from booting. Search results are not cached
 `CustomOidcUserService` registers OIDC users on first login. Everything requires login except the paths listed in
 `SecurityConfig`; `/js/**` is not listed, so scripts on public pages need to be inline or added there.
 
-**The `User` in controllers:** `HomeController`, `BookDetailController` and `CommentController` expose the session's
-`User` through an `@ModelAttribute` method.
+**The logged-in user:** the `User` entity (password hash, email) stays inside `user.internal`. Controllers take
+`@CurrentUser UserSummary user`, which holds only `id` and `name`. Do not bind request data to an entity or to anything
+kept in the session; `UserBindingTest` covers this, so extend it when adding handlers.
 
-- It is a detached object kept in the session. `addSearchHistory` changes only that copy, so the history behind
-  recommendations is lost when the session ends.
-- Always take it as `@ModelAttribute(binding = false) User user`. Without `binding = false`, Spring copies request
-  parameters and path variables onto the session user (`/comments/{id}/likeOrUnlike` would overwrite `user.id`).
-  `UserBindingTest` covers this; extend it when adding handlers.
+- `comment` stores plain user ids and gets names from `UserQueryService`. `CommentService` returns `CommentView`, whose
+  `liked` and `mine` depend on the viewer.
+- `web.SearchHistory` is a session-scoped bean, so the history behind recommendations is lost when the session ends.
 
 `/register` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
 and overwrite that account.

@@ -52,7 +52,7 @@
           <p class="font-bold text-lg">
             Reviewed By
             <br/>
-            <span class="font-normal" th:text="${comment.commenter.name}"></span>
+            <span class="font-normal" th:text="${comment.commenterName}"></span>
           </p>
         </div>
 
@@ -67,14 +67,14 @@
       </div>
       <p th:text="${comment.content}" class="mt-5 text-lg wrap-anywhere"></p>
       <div class="relative flex justify-end items-center">
-        <button th:if="${#lists.contains(comment.liker,user)}"
+        <button th:if="${comment.liked}"
                 th:data-csrf-header="${_csrf.headerName}"
                 th:data-csrf-token="${_csrf.token}" class="text-red-800 flex"
                 th:onclick="|likeOrUnlikeReview(${comment.id},this.getAttribute('data-csrf-header'),this.getAttribute('data-csrf-token'))|">
           <i class="fa-solid fa-thumbs-up text-red-800"></i>
           <span th:text="${comment.likes}"></span>
         </button>
-        <button th:unless="${#lists.contains(comment.liker,user)}"
+        <button th:unless="${comment.liked}"
                 th:data-csrf-header="${_csrf.headerName}"
                 th:data-csrf-token="${_csrf.token}" class="text-black flex"
                 th:onclick="|likeOrUnlikeReview(${comment.id},this.getAttribute('data-csrf-header'),this.getAttribute('data-csrf-token'))|">
@@ -82,7 +82,7 @@
           <span th:text="${comment.likes}"></span>
         </button>
 
-        <button th:if="${comment.commenter.equals(user)}"
+        <button th:if="${comment.mine}"
                 th:onclick="|switchMenuState(${comment.id})|"
                 class="hover:text-stone-700"
         >

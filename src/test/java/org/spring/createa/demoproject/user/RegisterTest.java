@@ -8,7 +8,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
+import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
+import org.spring.createa.demoproject.user.internal.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -71,13 +73,11 @@ public class RegisterTest {
         .param("email", "tester@mail.com")
         .param("password", "pass")
         .param("role", "ADMIN")
-        .param("provider", "google")
-        .param("bookOfInterest", "9791198363510").exchange();
+        .param("provider", "google").exchange();
 
     User saved = userRepository.findUserByName("name");
     assertThat(saved.getRole()).isEqualTo("USER");
     assertThat(saved.getProvider()).isEqualTo("local");
-    assertThat(saved.getBookOfInterest()).isNull();
   }
 
   @Test

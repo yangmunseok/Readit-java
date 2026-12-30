@@ -1,7 +1,5 @@
 package org.spring.createa.demoproject.user.internal;
 
-import org.spring.createa.demoproject.user.User;
-import org.spring.createa.demoproject.user.UserPrincipal;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;

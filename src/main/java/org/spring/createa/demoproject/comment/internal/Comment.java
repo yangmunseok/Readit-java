@@ -1,20 +1,20 @@
-package org.spring.createa.demoproject.comment;
+package org.spring.createa.demoproject.comment.internal;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import lombok.Data;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.spring.createa.demoproject.user.User;
 import org.springframework.data.annotation.CreatedDate;
 
 @Entity
@@ -37,14 +37,16 @@ public class Comment {
   Date updatedAt;
 
   // like_id는 댓글의 id다. 기존 테이블과 맞추기 위해 이름을 고정한다.
-  @ManyToMany
-  @JoinTable(name = "comments_liker",
-      joinColumns = @JoinColumn(name = "like_id"),
-      inverseJoinColumns = @JoinColumn(name = "liker_id"))
-  Set<User> liker;
+  @ElementCollection
+  @CollectionTable(name = "comments_liker", joinColumns = @JoinColumn(name = "like_id"))
+  @Column(name = "liker_id", nullable = false)
+  Set<Integer> likerIds = new HashSet<>();
 
-  @ManyToOne
-  User commenter;
+  Integer commenterId;
+
+  public boolean isWrittenBy(int userId) {
+    return Objects.equals(commenterId, userId);
+  }
 
   @Override
   public boolean equals(Object o) {
@@ -60,11 +62,11 @@ public class Comment {
     return Objects.hashCode(id);
   }
 
-  public Comment(String isbn13, String content, Integer score, User commenter) {
+  public Comment(String isbn13, String content, Integer score, Integer commenterId) {
     this.isbn13 = isbn13;
     this.content = content;
     this.score = score;
-    this.commenter = commenter;
+    this.commenterId = commenterId;
   }
 
   public Comment() {
@@ -80,7 +82,7 @@ public class Comment {
         ", score=" + score +
         ", createdAt=" + createdAt +
         ", updatedAt=" + updatedAt +
-        ", commenter=" + commenter +
+        ", commenterId=" + commenterId +
         '}';
   }
 }

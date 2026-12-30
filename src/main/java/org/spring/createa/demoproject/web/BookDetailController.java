@@ -6,10 +6,9 @@ import org.spring.createa.demoproject.book.BookDTO;
 import org.spring.createa.demoproject.book.ExternalBookService;
 import org.spring.createa.demoproject.book.Library;
 import org.spring.createa.demoproject.comment.CommentService;
-import org.spring.createa.demoproject.user.User;
-import org.spring.createa.demoproject.user.UserPrincipal;
+import org.spring.createa.demoproject.user.CurrentUser;
+import org.spring.createa.demoproject.user.UserSummary;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,29 +22,31 @@ public class BookDetailController {
 
   private final ExternalBookService externalBookService;
   private final CommentService commentService;
+  private final SearchHistory searchHistory;
 
   public BookDetailController(ExternalBookService externalBookService,
-      CommentService commentService) {
+      CommentService commentService, SearchHistory searchHistory) {
     this.externalBookService = externalBookService;
     this.commentService = commentService;
+    this.searchHistory = searchHistory;
   }
 
-  @ModelAttribute
-  User populateUser(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-    return userPrincipal.getUser();
+  @ModelAttribute("user")
+  UserSummary populateUser(@CurrentUser UserSummary user) {
+    return user;
   }
 
   @GetMapping("/books/{isbn}")
-  String getBookByIsbn(@ModelAttribute(binding = false) User user, @PathVariable String isbn,
+  String getBookByIsbn(@CurrentUser UserSummary user, @PathVariable String isbn,
       Model model) {
     try {
       BookDTO book = externalBookService.findBookByIsbn(isbn);
 
       model.addAttribute("book", book);
       model.addAttribute("libraries", new ArrayList<Library>());
-      model.addAttribute("reviews", commentService.findCommentsByIsbn13(isbn));
+      model.addAttribute("reviews", commentService.findCommentsByIsbn13(isbn, user.id()));
 
-      user.addSearchHistory(isbn);
+      searchHistory.add(isbn);
     } catch (Exception e) {
       log.error(e.getMessage());
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);

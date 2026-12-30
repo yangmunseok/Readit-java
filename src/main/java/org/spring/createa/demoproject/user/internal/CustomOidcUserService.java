@@ -1,9 +1,6 @@
 package org.spring.createa.demoproject.user.internal;
 
 import java.util.Map;
-import org.spring.createa.demoproject.user.User;
-import org.spring.createa.demoproject.user.UserPrincipal;
-import org.spring.createa.demoproject.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;

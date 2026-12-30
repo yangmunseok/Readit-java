@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.user;
+package org.spring.createa.demoproject.user.internal;
 
 public class DuplicateUserException extends RuntimeException {
 
