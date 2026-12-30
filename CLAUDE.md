@@ -15,7 +15,16 @@ Tailwind v4. User-facing messages are in Korean.
 ./mvnw test -Dtest=CommentTest#checkCommenter           # one method
 ```
 
-Tailwind: `src/main/resources/static/app.css` is generated but committed. After changing classes in templates, rebuild
+React front end (`frontend/`, Node 24):
+
+```bash
+npm run dev      # http://localhost:5173, proxies /api and login to Spring Boot on 8080
+npm run lint
+npm test         # one file: npx vitest run src/lib/api.test.ts
+npm run build    # writes to src/main/resources/static/app (git-ignored; Docker builds it itself)
+```
+
+Tailwind for the Thymeleaf pages: `src/main/resources/static/app.css` is generated but committed. After changing classes in templates, rebuild
 it from `src/main/frontend` with `npm run build` (or `npm run watch`). Maven does not do this.
 
 No linter is configured. CI (`.github/workflows/test.yml`) runs every test except `ReaditTests`; the Docker build skips tests.
@@ -92,7 +101,7 @@ kept in the session; `UserBindingTest` covers this, so extend it when adding han
 `/register` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
 and overwrite that account.
 
-**JSON API (`/api/**`):** added for a planned React front end; the Thymeleaf pages still work alongside it. Each module
+**JSON API (`/api/**`):** used by the React front end; the Thymeleaf pages still work alongside it. Each module
 serves its own `*ApiController`, and endpoints that combine modules live in `web`.
 
 - Without a login it answers 401 instead of redirecting. Writes need the token from `GET /api/csrf` in the header it names.
@@ -100,6 +109,15 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
   (`ApiExceptionHandler`, which applies only to `@RestController`).
 - Take ISBNs as `@Isbn13 String`, which rejects anything but 13 digits before an external API is called.
 - Return `BookResponse`, `CommentView` or `UserSummary`, never an entity or `BookDTO`.
+
+**React front end:** pages move from Thymeleaf one at a time and keep their URLs. To move one, add its route in
+`frontend/src/App.tsx`, forward the same URL in `web.SpaController`, and delete the old controller method and template.
+
+- `pages/` only composes; API calls and domain components live in `features/<module>/`, named after the backend modules.
+- Call the backend only through `lib/api.ts`. It adds the CSRF token, goes to `/login` on 401, and throws `ApiError`, whose
+  `message` can be shown to the user.
+- `components/ui/` holds shadcn/ui components (`npx shadcn@latest add <name>`). Colours, radius and fonts are set in
+  `index.css`.
 
 **Views:** some endpoints return Thymeleaf fragments that page scripts swap into the DOM (`/libraries` returns
 `book-detail :: #available-libraries`; liking a comment returns `component/box :: commentBox`). The comment edit form

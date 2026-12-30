@@ -37,3 +37,4 @@ build/
 
 node_modules/
 htmlReport/
+/src/main/resources/static/app/

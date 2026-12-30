@@ -29,3 +29,21 @@ jobs:
           cache: maven
       # ReaditTests는 실제 카카오·정보나루 API를 호출하므로 제외한다.
       - run: ./mvnw -B test -Dtest='!ReaditTests'
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

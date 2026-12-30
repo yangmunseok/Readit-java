@@ -1,0 +1,26 @@
+import path from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+const backend = { target: 'http://localhost:8080', changeOrigin: false }
+
+export default defineConfig(({ command }) => ({
+  plugins: [react(), tailwindcss()],
+  resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
+  // 빌드 결과는 Spring Boot가 /app/ 아래에서 제공한다. 화면 주소는 /app/을 쓰지 않는다.
+  base: command === 'build' ? '/app/' : '/',
+  build: {
+    outDir: '../src/main/resources/static/app',
+    emptyOutDir: true,
+  },
+  server: {
+    // 로그인과 API는 로컬에서 실행 중인 Spring Boot로 보낸다.
+    proxy: Object.fromEntries(
+      ['/api', '/login', '/logout', '/signup', '/register', '/oauth2', '/images', '/fonts', '/app.css'].map(
+        (prefix) => [prefix, backend],
+      ),
+    ),
+  },
+  test: { environment: 'jsdom', globals: true, setupFiles: './src/test-setup.ts' },
+}))
