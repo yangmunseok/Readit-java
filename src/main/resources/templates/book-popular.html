@@ -71,7 +71,7 @@
             <p th:text="${book.ranking}"
                class="flex items-center justify-center border border-blue-500 rounded-full w-7 h-7 text-blue-700 font-semibold">
             </p>
-            <span th:text="${book.bookname}" class="font-bold text-lg w-40 mt-4"></span>
+            <span th:text="${book.title()}" class="font-bold text-lg w-40 mt-4"></span>
             <span th:unless="${#strings.isEmpty(book.vol)}" class="font-bold text-lg"
                   th:text="${book.vol}"></span>
           </div>

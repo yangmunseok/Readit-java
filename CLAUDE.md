@@ -82,6 +82,8 @@ ranking labels to KDC codes.
 
 Response records in `book.internal` convert each API's shape to `BookDTO`. Data4Library sends HTML-escaped text (`&lt;`,
 `&middot;`); the client's JSON converter unescapes every string (`HtmlUnescapingDeserializer`), so do not unescape again.
+Its `bookname` joins title, subtitle and English title with library punctuation; show `BookDTO.title()` and `subtitle()`
+(`CatalogTitle`), never `bookname`.
 
 **Ranking cache:** `getTop100LoanedBooks` reads the Caffeine `LoadingCache<Category, List<BookDTO>>` bean in
 `CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup, so a

@@ -124,7 +124,7 @@ public class JsonApiTest {
 
     assertThat(get("/api/books?query=아몬드&page=2&size=10")).hasStatusOk().bodyJson()
         .isStrictlyEqualTo("""
-            {"totalPages": 3, "books": [{"isbn13": "9788936434267", "title": "아몬드",
+            {"totalPages": 3, "books": [{"isbn13": "9788936434267", "title": "아몬드", "subtitle": null,
               "author": "손원평", "publisher": "창비", "publicationYear": "2017",
               "description": "설명", "imageUrl": "https://example.com/book.jpg", "ranking": 1}]}
             """);

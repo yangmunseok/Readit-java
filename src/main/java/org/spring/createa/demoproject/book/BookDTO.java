@@ -17,4 +17,13 @@ public record BookDTO(
     Integer ranking
 ) {
 
+  /** 화면에 보여줄 제목. {@code bookname}에는 부제와 영어 제목까지 합쳐져 있다. */
+  public String title() {
+    return CatalogTitle.parse(bookname).title();
+  }
+
+  /** 부제. 없으면 null이다. */
+  public String subtitle() {
+    return CatalogTitle.parse(bookname).subtitle();
+  }
 }
