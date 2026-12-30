@@ -52,8 +52,8 @@ class HomePageTest {
     writer = userRepository.save(new User("writer@mail.com", "글쓴이", "USER", "local", "pass"));
     reader = userRepository.save(new User("reader@mail.com", "독자", "USER", "local", "pass"));
 
-    BookDTO book = new BookDTO(1, "아몬드", "손원평", "창비", null, "2017", ISBN, null, null, null,
-        null, "설명", "https://example.com/book.jpg", 1);
+    BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
+        "https://example.com/book.jpg", 1);
     when(externalBookService.findBookByIsbn(ISBN)).thenReturn(book);
     when(externalBookService.getTop100LoanedBooks(any())).thenReturn(Collections.nCopies(6, book));
   }

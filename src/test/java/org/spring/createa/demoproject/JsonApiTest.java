@@ -67,8 +67,8 @@ public class JsonApiTest {
 
   User me;
   User other;
-  BookDTO book = new BookDTO(1, "아몬드", "손원평", "창비", null, "2017", ISBN, null, null, null, null,
-      "설명", "https://example.com/book.jpg", 1);
+  BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
+        "https://example.com/book.jpg", 1);
 
   @BeforeEach
   void init() {

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import jakarta.validation.ConstraintViolationException;
+import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -76,6 +77,20 @@ public class CommentTest {
     assertThat(savedComment.commenterName()).isEqualTo(user.getName());
     assertThat(savedComment.mine()).isTrue();
     assertThat(commentService.findCommentById(savedCommentId, user.getId() + 1).mine()).isFalse();
+  }
+
+  @Test
+  @DisplayName("작성일이 저장되고, 수정해도 바뀌지 않는다")
+  void keepsCreatedAt() {
+    userService.register(user);
+    int id = commentService.addComment(comment.getIsbn13(), comment.getContent(),
+        comment.getScore(), user.getId()).id();
+    Date createdAt = commentRepository.findCommentById(id).getCreatedAt();
+    assertThat(createdAt).isNotNull();
+
+    commentService.patchComment(id, "수정", null, user.getId());
+
+    assertThat(commentRepository.findCommentById(id).getCreatedAt()).isEqualTo(createdAt);
   }
 
   @ParameterizedTest

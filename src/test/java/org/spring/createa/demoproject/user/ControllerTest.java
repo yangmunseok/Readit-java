@@ -39,7 +39,7 @@ public class ControllerTest {
         .with(csrf())
         .param("name", "name")
         .param("password", "pass")
-        .param("email", "email")
+        .param("email", "tester@mail.com")
         .param("role", "local").exchange().assertThat()
         .hasStatus3xxRedirection()
         .redirectedUrl().isEqualTo("/");

@@ -65,8 +65,8 @@ public class UserBindingTest {
     when(commentService.findCommentById(anyInt(), anyInt())).thenReturn(comment);
     when(commentService.patchComment(anyInt(), any(), any(), anyInt())).thenReturn(comment);
 
-    BookDTO book = new BookDTO(1, "아몬드", "손원평", "창비", null, "2017", ISBN, null, null, null,
-        null, "설명", "https://example.com/book.jpg", 1);
+    BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
+        "https://example.com/book.jpg", 1);
     when(externalBookService.findBookByIsbn(ISBN)).thenReturn(book);
     when(externalBookService.getTop100LoanedBooks(Category.TOTAL))
         .thenReturn(Collections.nCopies(6, book));

@@ -50,9 +50,8 @@ public class CSVBookRankingProvider implements BookRankingProvider {
         continue;
       }
       books.add(new BookDTO(
-          null, columns.get(1), columns.get(2), columns.get(3),
-          null, columns.get(4), columns.get(6), columns.get(7), columns.get(5), columns.get(8),
-          null, null, DEFAULT_BOOK_IMAGE_URL, Integer.parseInt(columns.get(0))));
+          columns.get(1), columns.get(2), columns.get(3), columns.get(4), columns.get(6),
+          columns.get(5), null, DEFAULT_BOOK_IMAGE_URL, Integer.parseInt(columns.get(0))));
     }
     return books;
   }

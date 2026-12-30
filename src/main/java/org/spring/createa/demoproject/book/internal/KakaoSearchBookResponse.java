@@ -16,9 +16,9 @@ public record KakaoSearchBookResponse(Meta meta, List<Doc> documents) {
                     String thumbnail, String title, OffsetDateTime datetime) {
 
     public BookDTO toDto() {
-      return new BookDTO(null, title, String.join(",", authors), publisher,
-          datetime.toLocalDate().toString(), Integer.toString(datetime.getYear()),
-          Arrays.stream(isbn.split(" ")).toList().getLast(), null, null, null, null, contents,
+      return new BookDTO(title, String.join(",", authors), publisher,
+          Integer.toString(datetime.getYear()),
+          Arrays.stream(isbn.split(" ")).toList().getLast(), null, contents,
           thumbnail, null);
     }
   }
