@@ -38,13 +38,14 @@ public class CommentController {
 
   @PostMapping("/comments")
   String postComment(@ModelAttribute @Valid PostCommentRequestBody body,
-      @ModelAttribute User user) {
+      @ModelAttribute(binding = false) User user) {
     commentService.addComment(body.isbn13(), body.comment(), body.score(), user);
     return "redirect:/books/" + body.isbn13();
   }
 
   @PostMapping("/comments/{id}/likeOrUnlike")
-  String likeOrUnlikeComment(@PathVariable int id, @ModelAttribute User user, Model model) {
+  String likeOrUnlikeComment(@PathVariable int id,
+      @ModelAttribute(binding = false) User user, Model model) {
     commentService.likeOrUnlikeComment(id, user);
     model.addAttribute("comment", commentService.findCommentById(id));
     return COMPONENT_BOX_COMMENT_BOX;
@@ -53,13 +54,13 @@ public class CommentController {
   @ResponseBody
   @DeleteMapping("/comments")
   void deleteComment(@RequestBody DeleteCommentRequestBody body,
-      @ModelAttribute User user) {
+      @ModelAttribute(binding = false) User user) {
     commentService.deleteCommentById(body.id(), user);
   }
 
   @PatchMapping("/comments")
   String patchComment(PatchCommentRequestBody body,
-      @ModelAttribute User user, Model model) {
+      @ModelAttribute(binding = false) User user, Model model) {
     Comment comment = commentService.patchComment(body.id(), body.content(), body.score(), user);
     model.addAttribute("comment", comment);
     return "redirect:/books/" + comment.getIsbn13();

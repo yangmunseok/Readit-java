@@ -48,7 +48,7 @@ public class BookController {
   }
 
   @GetMapping("/")
-  String home(@ModelAttribute User user, Model model) {
+  String home(@ModelAttribute(binding = false) User user, Model model) {
     List<BookDTO> recommendBooks = externalBookService.getRecommendations(user.getBookOfInterest());
     List<BookDTO> popularBooks = externalBookService.getTop100LoanedBooks(Category.TOTAL)
         .subList(0, 6);
@@ -58,7 +58,7 @@ public class BookController {
   }
 
   @GetMapping("/books/{isbn}")
-  String getBookByIsbn(@ModelAttribute User user, @PathVariable String isbn,
+  String getBookByIsbn(@ModelAttribute(binding = false) User user, @PathVariable String isbn,
       Model model) {
     try {
       BookDTO book = externalBookService.findBookByIsbn(isbn);
