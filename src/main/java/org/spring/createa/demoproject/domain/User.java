@@ -73,12 +73,11 @@ public class User {
     return Objects.hashCode(id);
   }
 
+  // 로그에 남을 수 있으므로 password와 email은 포함하지 않는다.
   @Override
   public String toString() {
     return "User{" +
         "id=" + id +
-        ", password='" + password + '\'' +
-        ", email='" + email + '\'' +
         ", name='" + name + '\'' +
         ", role='" + role + '\'' +
         ", provider='" + provider + '\'' +
