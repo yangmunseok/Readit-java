@@ -53,9 +53,10 @@ https://github.com/user-attachments/assets/c61ef9a4-43ab-48d8-ab61-72433dc1cab0
 
 ## 📂 프로젝트 구조
 
-- `src/main/java/.../config`: 프로젝트 설정 (Security, HTTP Client 등)
-- `src/main/java/.../controller`: API 및 뷰 컨트롤러
-- `src/main/java/.../service`: 외부 API 연동 및 비즈니스 로직
-- `src/main/java/.../dto`: 데이터 전송 객체
+- `src/main/java/.../user`: 회원가입, 로그인, 보안 설정
+- `src/main/java/.../book`: 도서 검색, 랭킹, 추천, 소장 도서관 (외부 API 연동)
+- `src/main/java/.../comment`: 리뷰와 좋아요
+- `src/main/java/.../web`: 여러 모듈을 합치는 화면 (홈, 도서 상세)
+- 각 모듈의 `internal` 패키지는 다른 모듈에서 사용하지 않음
 - `src/main/resources/templates`: Thymeleaf 템플릿 파일
 - `src/main/resources/static`: 정적 자원 (CSS, JS, Fonts)
