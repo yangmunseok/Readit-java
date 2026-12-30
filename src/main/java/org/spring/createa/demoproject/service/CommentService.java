@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.List;
 import org.spring.createa.demoproject.Repository.CommentRepository;
-import org.spring.createa.demoproject.Repository.UserRepository;
 import org.spring.createa.demoproject.domain.Comment;
 import org.spring.createa.demoproject.domain.User;
 import org.spring.createa.demoproject.exception.CommentAccessDeniedException;
@@ -18,12 +17,10 @@ import org.springframework.validation.annotation.Validated;
 public class CommentService {
 
   CommentRepository commentRepository;
-  UserRepository userRepository;
 
   @Autowired
-  public CommentService(CommentRepository commentRepository, UserRepository userRepository) {
+  public CommentService(CommentRepository commentRepository) {
     this.commentRepository = commentRepository;
-    this.userRepository = userRepository;
   }
 
   public Comment addComment(String isbn13, String comment, int score, User commenter) {

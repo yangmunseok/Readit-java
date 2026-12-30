@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -33,7 +35,11 @@ public class Comment {
   @UpdateTimestamp
   Date updatedAt;
 
+  // like_id는 댓글의 id다. 기존 테이블과 맞추기 위해 이름을 고정한다.
   @ManyToMany
+  @JoinTable(name = "comments_liker",
+      joinColumns = @JoinColumn(name = "like_id"),
+      inverseJoinColumns = @JoinColumn(name = "liker_id"))
   Set<User> liker;
 
   @ManyToOne

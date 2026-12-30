@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -17,6 +18,7 @@ import org.spring.createa.demoproject.service.CommentService;
 import org.spring.createa.demoproject.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
@@ -33,6 +35,9 @@ public class CommentTest {
 
   @Autowired
   UserService userService;
+
+  @Autowired
+  JdbcTemplate jdbcTemplate;
 
   User user = new User("tester@mail.com", "name", "user", "local", "pass");
   User anotherUser = new User("hacker@mail.com", "hacker", "user", "local", "pass");
@@ -169,6 +174,21 @@ public class CommentTest {
     assertThat(savedComment.getLiker().size()).isEqualTo(1);
     assertThat(savedComment.getLikes()).isEqualTo(1);
     assertThat(savedComment.getLiker().contains(user)).isTrue();
+  }
+
+  @Test
+  @DisplayName("좋아요는 기존 테이블의 컬럼(like_id = 댓글, liker_id = 사용자)에 저장된다")
+  void likeUsesExistingColumns() {
+    userService.register(user);
+    int commentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
+        comment.getScore(), user).getId();
+
+    commentService.likeOrUnlikeComment(commentId, user);
+
+    Integer rows = jdbcTemplate.queryForObject(
+        "select count(*) from comments_liker where like_id = ? and liker_id = ?",
+        Integer.class, commentId, user.getId());
+    assertThat(rows).isEqualTo(1);
   }
 
   @ParameterizedTest

@@ -5,14 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import lombok.Data;
 
 @Entity
@@ -32,11 +26,6 @@ public class User {
   private String role;
   private String provider = "local";
   private String bookOfInterest;
-  @OneToMany(mappedBy = "commenter")
-  private List<Comment> comment = new ArrayList<>();
-
-  @ManyToMany(mappedBy = "liker")
-  private Set<Comment> like = new HashSet<>();
 
   public User() {
   }
