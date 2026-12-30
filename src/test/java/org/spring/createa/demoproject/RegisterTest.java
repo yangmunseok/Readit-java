@@ -14,7 +14,9 @@ import org.spring.createa.demoproject.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
@@ -78,6 +80,25 @@ public class RegisterTest {
     assertThat(saved.getRole()).isEqualTo("USER");
     assertThat(saved.getProvider()).isEqualTo("local");
     assertThat(saved.getBookOfInterest()).isNull();
+  }
+
+  @Test
+  @DisplayName("가입 후 자동 로그인은 기존 세션이 아닌 새 세션에서 이루어진다")
+  void startsNewSessionOnLogin() {
+    MockHttpSession oldSession = new MockHttpSession();
+    String oldId = oldSession.getId();
+
+    var result = mvc.post().uri("/register").with(csrf()).session(oldSession)
+        .param("name", "name")
+        .param("email", "tester@mail.com")
+        .param("password", "pass").exchange();
+
+    var newSession = result.getRequest().getSession(false);
+    assertThat(newSession).isNotNull();
+    assertThat(newSession.getAttribute(
+        HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY)).isNotNull();
+    assertThat(newSession.getId()).isNotEqualTo(oldId);
+    assertThat(oldSession.isInvalid()).isTrue();
   }
 
   @Test

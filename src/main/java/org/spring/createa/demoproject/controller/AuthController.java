@@ -2,6 +2,7 @@ package org.spring.createa.demoproject.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.spring.createa.demoproject.domain.User;
 import org.spring.createa.demoproject.dto.request.RegisterRequestBody;
@@ -41,6 +42,12 @@ public class AuthController {
     try {
       userService.register(
           new User(body.email(), body.name(), "USER", "local", body.password()));
+
+      //세션 고정 공격을 막기 위해 기존 세션을 버리고 새 세션에서 로그인한다.
+      HttpSession oldSession = request.getSession(false);
+      if (oldSession != null) {
+        oldSession.invalidate();
+      }
       request.login(body.name(), body.password());
     } catch (DuplicateUserException e) {
       //회원가입 실패시 회원가입 실패한 이유가 화면에 출력되게 한다.
