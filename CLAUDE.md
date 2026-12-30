@@ -92,6 +92,14 @@ kept in the session; `UserBindingTest` covers this, so extend it when adding han
 `/register` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
 and overwrite that account.
 
+**JSON API (`/api/**`):** added for a planned React front end; the Thymeleaf pages still work alongside it. Each module
+serves its own `*ApiController`, and endpoints that combine modules live in `web`.
+
+- Without a login it answers 401 instead of redirecting. Writes need the token from `GET /api/csrf` in the header it names.
+- Errors are `ProblemDetail` JSON, whose `detail` is a Korean message for the user where the app sets one
+  (`ApiExceptionHandler`, which applies only to `@RestController`).
+- Return `BookResponse`, `CommentView` or `UserSummary`, never an entity or `BookDTO`.
+
 **Views:** some endpoints return Thymeleaf fragments that page scripts swap into the DOM (`/libraries` returns
 `book-detail :: #available-libraries`; liking a comment returns `component/box :: commentBox`). The comment edit form
 sends PATCH through the hidden `_method` field; deletion uses `fetch`. CSRF is enabled, and scripts read the token from

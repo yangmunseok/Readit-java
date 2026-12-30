@@ -35,7 +35,7 @@ public class CommentService {
 
   @Transactional
   public void likeOrUnlikeComment(int commentId, int userId) {
-    Comment comment = commentRepository.findCommentById(commentId);
+    Comment comment = getComment(commentId);
     if (comment.getLikerIds().remove(userId)) {
       comment.setLikes(comment.getLikes() - 1);
     } else {
@@ -52,7 +52,7 @@ public class CommentService {
 
   @Transactional
   public void deleteCommentById(int commentId, int userId) {
-    Comment exComment = commentRepository.findCommentById(commentId);
+    Comment exComment = getComment(commentId);
     if (!exComment.isWrittenBy(userId)) {
       throw new CommentAccessDeniedException("다른 사람의 댓글을 삭제할 수 없습니다.");
     }
@@ -63,7 +63,7 @@ public class CommentService {
   public CommentView patchComment(int commentId, String content,
       @Min(value = 1, message = "별점은 최소 1점이어야 합니다.")
       @Max(value = 5, message = "별점은 최대 5점이어야 합니다.") Integer score, int userId) {
-    Comment exComment = commentRepository.findCommentById(commentId);
+    Comment exComment = getComment(commentId);
     if (!exComment.isWrittenBy(userId)) {
       throw new CommentAccessDeniedException("다른 사람의 댓글을 변경할 수 없습니다.");
     }
@@ -81,6 +81,14 @@ public class CommentService {
   public CommentView findCommentById(int id, int viewerId) {
     Comment comment = commentRepository.findCommentById(id);
     return comment == null ? null : toView(comment, viewerId);
+  }
+
+  private Comment getComment(int id) {
+    Comment comment = commentRepository.findCommentById(id);
+    if (comment == null) {
+      throw new CommentNotFoundException();
+    }
+    return comment;
   }
 
   private CommentView toView(Comment comment, int viewerId) {

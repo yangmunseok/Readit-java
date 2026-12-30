@@ -14,6 +14,9 @@ public record SearchDetailResponse(Response response) {
   }
 
   public List<BookDTO> books() {
+    if (response == null || response.detail == null) {
+      return List.of();
+    }
     return this.response.detail.stream().map(Detail::book).toList();
   }
 }
