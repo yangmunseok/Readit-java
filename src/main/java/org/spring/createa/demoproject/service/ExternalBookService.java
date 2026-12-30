@@ -3,6 +3,7 @@ package org.spring.createa.demoproject.service;
 import java.util.List;
 import org.spring.createa.demoproject.domain.Category;
 import org.spring.createa.demoproject.dto.BookDTO;
+import org.spring.createa.demoproject.dto.BookSearchResult;
 import org.spring.createa.demoproject.dto.Library;
 
 public interface ExternalBookService {
@@ -11,7 +12,7 @@ public interface ExternalBookService {
 
   List<Library> findOwnerLibraries(String isbn, String region, String dtlRegion);
 
-  List<BookDTO> searchBooks(String query, Integer pageNo, Integer pageSize);
+  BookSearchResult searchBooks(String query, Integer pageNo, Integer pageSize);
 
   BookDTO findBookByIsbn(String isbn);
 

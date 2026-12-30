@@ -1,11 +1,16 @@
 package org.spring.createa.demoproject.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
 import org.spring.createa.demoproject.dto.BookDTO;
 
-public record KakaoSearchBookResponse(List<Doc> documents) {
+public record KakaoSearchBookResponse(Meta meta, List<Doc> documents) {
+
+  public record Meta(@JsonProperty("pageable_count") int pageableCount) {
+
+  }
 
   public record Doc(List<String> authors, String contents, String isbn, String publisher,
                     String thumbnail, String title, OffsetDateTime datetime) {
