@@ -15,15 +15,8 @@ import org.springframework.stereotype.Service;
 public class ExternalBookServiceImpl implements ExternalBookService {
 
   Data4LibraryServiceApi data4LibraryServiceApi;
-  NaverBookSearchApi naverBookSearchApi;
   KakaoBookSearchApi kakaoBookSearchApi;
   LoadingCache<Category, List<BookDTO>> bookCache;
-
-  @Value("${api.naverlibrary.client.id}")
-  String NAVER_LIBRARY_API_ID;
-
-  @Value("${api.naverlibrary.client.secret}")
-  String NAVER_LIBRARY_API_SECRET;
 
   @Value("${api.data4library.key}")
   String authKey;
@@ -34,10 +27,9 @@ public class ExternalBookServiceImpl implements ExternalBookService {
   String format = "json";
 
   public ExternalBookServiceImpl(Data4LibraryServiceApi data4LibraryServiceApi,
-      NaverBookSearchApi naverBookSearchApi, KakaoBookSearchApi kakaoBookSearchApi,
+      KakaoBookSearchApi kakaoBookSearchApi,
       LoadingCache<Category, List<BookDTO>> bookCache) {
     this.data4LibraryServiceApi = data4LibraryServiceApi;
-    this.naverBookSearchApi = naverBookSearchApi;
     this.kakaoBookSearchApi = kakaoBookSearchApi;
     this.bookCache = bookCache;
   }

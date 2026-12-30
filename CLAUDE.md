@@ -43,22 +43,20 @@ loads: export it or use the IDE run configuration.
 ## Architecture
 
 **Book data is not stored locally.** Books come from external APIs as `BookDTO`, and only `User` and `Comment` are
-persisted in practice. Comments reference books by `isbn13` string, with no foreign key. The `Book` and `BookRanking`
-entities and `BookRepository` are not used by any service. `BookRanking` has its own nested `Category`; the one in use
-is `domain.Category`, which maps Korean labels to KDC codes.
+persisted in practice. Comments reference books by `isbn13` string, with no foreign key. `domain.Category` maps Korean
+ranking labels to KDC codes.
 
 **External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
 `@ImportHttpServices`. `ExternalBookServiceImpl` is the facade over them:
 
-- Kakao: book search. The README says Naver, but `NaverBookSearchApi` is deprecated and unused.
+- Kakao: book search.
 - Data4Library (도서관 정보나루): book details, recommendations, libraries holding a book, popular loans.
 
 Response records in `dto/response` convert each API's shape to `BookDTO`.
 
 **Ranking cache:** `getTop100LoanedBooks` reads the Caffeine `LoadingCache<Category, List<BookDTO>>` bean in
 `CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup, so a
-ranking API failure can stop the app from booting. The `spring.cache.*` properties do not affect this cache, and no
-`@Cacheable` is used, so search results are not cached.
+ranking API failure can stop the app from booting. Search results are not cached.
 
 **Authentication:** form login and OIDC (Google, Kakao) both produce a `UserPrincipal` wrapping the `User` entity.
 `CustomOidcUserService` registers OIDC users on first login. Everything requires login except the paths listed in

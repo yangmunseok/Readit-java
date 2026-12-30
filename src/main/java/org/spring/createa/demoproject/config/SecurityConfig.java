@@ -30,7 +30,7 @@ public class SecurityConfig {
 
     return httpSecurity
         .authorizeHttpRequests(
-            auth -> auth.requestMatchers("/register", "/ping", "/login", "/signup", "/test",
+            auth -> auth.requestMatchers("/register", "/ping", "/login", "/signup",
                     "/oauth2",
                     "/app.css",
                     "/images/**",

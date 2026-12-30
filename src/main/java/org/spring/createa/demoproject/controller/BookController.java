@@ -12,7 +12,6 @@ import org.spring.createa.demoproject.dto.Library;
 import org.spring.createa.demoproject.dto.UserPrincipal;
 import org.spring.createa.demoproject.service.CommentService;
 import org.spring.createa.demoproject.service.ExternalBookService;
-import org.spring.createa.demoproject.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -30,15 +29,13 @@ public class BookController {
 
   private final CommentService commentService;
   ExternalBookService externalBookService;
-  UserService userService;
 
   private final String LIBRARY_COMPONENT = "book-detail :: #available-libraries";
 
   @Autowired
-  public BookController(UserService userService,
-      CommentService commentService, ExternalBookService externalBookService) {
+  public BookController(CommentService commentService,
+      ExternalBookService externalBookService) {
     this.externalBookService = externalBookService;
-    this.userService = userService;
     this.commentService = commentService;
   }
 
