@@ -38,7 +38,8 @@ loads: export it or use the IDE run configuration.
 - Dummy values are enough for most tests. `ReaditTests` calls the live Kakao and Data4Library APIs, so it needs real
   keys.
 - `KAKAO_OAUTH_CLIENT_ID` is also used as the Kakao book search API key.
-- Startup needs network access, because the Kakao OIDC `issuer-uri` is resolved then.
+- Starting the app needs network access, because the Kakao OIDC `issuer-uri` is resolved then. The test properties list the
+  Kakao endpoints instead, so tests (except `ReaditTests`) run offline; do not add an `issuer-uri` there.
 
 ### Profiles
 
