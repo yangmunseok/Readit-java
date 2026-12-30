@@ -6,7 +6,7 @@ public record BookResponse(String isbn13, String title, String subtitle, String 
                            Integer ranking) {
 
   public static BookResponse from(BookDTO book) {
-    return new BookResponse(book.isbn13(), book.title(), book.subtitle(), book.authors(), book.publisher(),
+    return new BookResponse(book.isbn13(), book.title(), book.subtitle(), book.author(), book.publisher(),
         book.publication_year(), book.description(), book.bookImageURL(), book.ranking());
   }
 }
