@@ -15,6 +15,7 @@ import org.spring.createa.demoproject.book.BookDTO;
 import org.spring.createa.demoproject.book.ExternalBookService;
 import org.spring.createa.demoproject.comment.CommentService;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
+import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.spring.createa.demoproject.user.internal.UserRepository;
@@ -25,6 +26,8 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.web.client.RestClientException;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -42,6 +45,8 @@ class BookDetailPageTest {
   CommentRepository commentRepository;
   @Autowired
   UserRepository userRepository;
+  @Autowired
+  ViewedBookRepository viewedBookRepository;
   @MockitoBean
   ExternalBookService externalBookService;
 
@@ -52,6 +57,7 @@ class BookDetailPageTest {
   @BeforeEach
   void init() {
     commentRepository.deleteAll();
+    viewedBookRepository.deleteAll();
     userRepository.deleteAll();
     writer = userRepository.save(new User("writer@mail.com", "글쓴이", "USER", "local", "pass"));
     reader = userRepository.save(new User("reader@mail.com", "독자", "USER", "local", "pass"));
@@ -83,14 +89,27 @@ class BookDetailPageTest {
   }
 
   @Test
-  @DisplayName("조회한 책은 같은 세션의 홈 화면 추천에 쓰인다")
-  void searchHistoryFeedsRecommendations() {
-    MockHttpSession session = new MockHttpSession();
-    mvc.get().uri("/books/" + ISBN).session(session).with(user(principal(reader))).exchange();
+  @DisplayName("조회한 책은 다시 로그인해도 본인의 홈 화면 추천에 쓰인다")
+  void viewHistoryFeedsRecommendations() throws Exception {
+    detailPage(reader);
 
-    assertThat(mvc.get().uri("/").session(session).with(user(principal(reader)))).hasStatusOk();
-
+    assertThat(home(reader, new MockHttpSession())).hasStatusOk();
     verify(externalBookService).getRecommendations(ISBN);
+
+    assertThat(home(writer, new MockHttpSession())).hasStatusOk();
+    verify(externalBookService).getRecommendations("");
+  }
+
+  @Test
+  @DisplayName("추천 API가 실패해도 홈 화면은 열린다")
+  void homeSurvivesRecommendationFailure() {
+    when(externalBookService.getRecommendations(any())).thenThrow(new RestClientException("down"));
+
+    assertThat(home(reader, new MockHttpSession())).hasStatusOk();
+  }
+
+  private MvcTestResult home(User viewer, MockHttpSession session) {
+    return mvc.get().uri("/").session(session).with(user(principal(viewer))).exchange();
   }
 
   private String detailPage(User viewer) throws Exception {

@@ -6,6 +6,7 @@ import org.spring.createa.demoproject.book.BookDTO;
 import org.spring.createa.demoproject.book.ExternalBookService;
 import org.spring.createa.demoproject.book.Library;
 import org.spring.createa.demoproject.comment.CommentService;
+import org.spring.createa.demoproject.history.ViewHistoryService;
 import org.spring.createa.demoproject.user.CurrentUser;
 import org.spring.createa.demoproject.user.UserSummary;
 import org.springframework.http.HttpStatus;
@@ -22,13 +23,13 @@ public class BookDetailController {
 
   private final ExternalBookService externalBookService;
   private final CommentService commentService;
-  private final SearchHistory searchHistory;
+  private final ViewHistoryService viewHistoryService;
 
   public BookDetailController(ExternalBookService externalBookService,
-      CommentService commentService, SearchHistory searchHistory) {
+      CommentService commentService, ViewHistoryService viewHistoryService) {
     this.externalBookService = externalBookService;
     this.commentService = commentService;
-    this.searchHistory = searchHistory;
+    this.viewHistoryService = viewHistoryService;
   }
 
   @ModelAttribute("user")
@@ -46,7 +47,7 @@ public class BookDetailController {
       model.addAttribute("libraries", new ArrayList<Library>());
       model.addAttribute("reviews", commentService.findCommentsByIsbn13(isbn, user.id()));
 
-      searchHistory.add(isbn);
+      viewHistoryService.record(user.id(), isbn);
     } catch (Exception e) {
       log.error(e.getMessage());
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);

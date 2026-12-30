@@ -48,6 +48,7 @@ loads: export it or use the IDE run configuration.
 - `user`: accounts, login and the security configuration.
 - `book`: search, ranking, recommendations and libraries. Depends on no other module.
 - `comment`: reviews and likes. Depends on `user` only.
+- `history`: which books each user viewed; the latest 10 feed the recommendations. Depends on no other module.
 - `web`: pages that combine modules (home, book detail). No module may depend on it.
 
 `ModularityTest` enforces these rules with Spring Modulith. Each module declares the modules it may use in its
@@ -60,8 +61,8 @@ several modules, compose it in `web` instead of making the modules call each oth
 Planned: a `price` module that crawls bookstore pages for the lowest price. It should take an `isbn13`, depend on no other
 module, and be combined with book details in `web`.
 
-**Book data is not stored locally.** Books come from external APIs as `BookDTO`, and only `User` and `Comment` are
-persisted. Comments reference books by `isbn13` string, with no foreign key. `book.Category` maps Korean
+**Book data is not stored locally.** Books come from external APIs as `BookDTO`, and only `User`, `Comment` and
+`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `book.Category` maps Korean
 ranking labels to KDC codes.
 
 **External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
@@ -86,7 +87,7 @@ kept in the session; `UserBindingTest` covers this, so extend it when adding han
 
 - `comment` stores plain user ids and gets names from `UserQueryService`. `CommentService` returns `CommentView`, whose
   `liked` and `mine` depend on the viewer.
-- `web.SearchHistory` is a session-scoped bean, so the history behind recommendations is lost when the session ends.
+- `history` stores one `viewed_books` row per user and book, also by plain user id.
 
 `/register` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
 and overwrite that account.
