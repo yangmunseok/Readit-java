@@ -4,6 +4,7 @@ import { api } from '@/lib/api'
 export type Book = {
   isbn13: string
   title: string
+  subtitle: string | null
   author: string | null
   publisher: string | null
   publicationYear: string | null

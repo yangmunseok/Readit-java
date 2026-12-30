@@ -38,7 +38,7 @@ function fakeServer(url: string, init: RequestInit = {}): Response {
     )
   }
   if (url === `/api/books/${ISBN}`) {
-    return Response.json({ isbn13: ISBN, title: '아몬드', author: '손원평', description: '한 소년의 이야기' })
+    return Response.json({ isbn13: ISBN, title: '아몬드', subtitle: '손원평 장편소설', author: '손원평', description: '한 소년의 이야기' })
   }
   if (url.startsWith('/api/books/')) return Response.json({ detail: '책을 찾을 수 없습니다.' }, { status: 404 })
   if (url.endsWith('/like')) {
@@ -88,6 +88,7 @@ test('책 정보와 평균 별점을 보여준다', async () => {
   renderPage()
 
   expect(await screen.findByRole('heading', { level: 1, name: '아몬드' })).toBeInTheDocument()
+  expect(screen.getByText('손원평 장편소설')).toBeInTheDocument()
   expect(screen.getByText('한 소년의 이야기')).toBeInTheDocument()
   expect(await screen.findAllByText('4.5')).toHaveLength(2)
   expect(screen.getByText('리뷰 2개')).toBeInTheDocument()

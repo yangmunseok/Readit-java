@@ -48,6 +48,7 @@ export function BookHero({ book, children }: { book: Book; children: ReactNode }
         <BookCover book={book} className="w-48 shrink-0 self-start md:w-80" />
         <div className="md:pt-4 md:pb-52">
           <h1 className="text-4xl leading-tight md:text-6xl md:leading-tight">{book.title}</h1>
+          {book.subtitle && <p className="mt-2 font-heading text-xl md:text-2xl">{book.subtitle}</p>}
           {book.author && <p className="mt-4 text-lg md:text-xl">{book.author}</p>}
           {children}
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-3">
