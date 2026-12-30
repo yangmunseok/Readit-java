@@ -220,6 +220,19 @@ public class JsonApiTest {
   }
 
   @Test
+  @DisplayName("좋아요 표시는 누른 사람에게만 보이고, 다시 누르면 취소된다")
+  void likeToggle() {
+    int id = commentService.addComment(ISBN, "남의 리뷰", 3, other.getId()).id();
+    String like = "/api/comments/" + id + "/like";
+
+    assertThat(send(HttpMethod.POST, like, "")).bodyJson().extractingPath("$").asMap()
+        .containsEntry("liked", true).containsEntry("likes", 1).containsEntry("mine", false);
+    assertThat(commentService.findCommentById(id, other.getId()).liked()).isFalse();
+    assertThat(send(HttpMethod.POST, like, "")).bodyJson().extractingPath("$").asMap()
+        .containsEntry("liked", false).containsEntry("likes", 0);
+  }
+
+  @Test
   @DisplayName("남의 리뷰는 고치거나 지울 수 없고, 없는 리뷰는 404다")
   void commentErrors() {
     int id = commentService.addComment(ISBN, "남의 리뷰", 3, other.getId()).id();

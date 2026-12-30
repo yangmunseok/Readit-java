@@ -53,7 +53,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     const problem = isJson(response) ? await response.json() : undefined
     throw new ApiError(response.status, problem?.detail ?? DEFAULT_MESSAGE)
   }
-  return (response.status === 204 ? undefined : await response.json()) as T
+  return (isJson(response) ? await response.json() : undefined) as T
 }
 
 export const api = {

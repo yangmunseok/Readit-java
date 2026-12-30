@@ -6,7 +6,6 @@ import org.spring.createa.demoproject.book.BookDTO;
 import org.spring.createa.demoproject.book.BookSearchResult;
 import org.spring.createa.demoproject.book.Category;
 import org.spring.createa.demoproject.book.ExternalBookService;
-import org.spring.createa.demoproject.book.Library;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,8 +15,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class BookController {
 
   private final ExternalBookService externalBookService;
-
-  private final String LIBRARY_COMPONENT = "book-detail :: #available-libraries";
 
   public BookController(ExternalBookService externalBookService) {
     this.externalBookService = externalBookService;
@@ -52,13 +49,5 @@ public class BookController {
     model.addAttribute("query", query);
 
     return "book-search";
-  }
-
-  @GetMapping("/libraries")
-  String searchLibraries(@RequestParam String isbn, @RequestParam String region,
-      @RequestParam String dtlRegion, Model model) {
-    List<Library> libraries = externalBookService.findOwnerLibraries(isbn, region, dtlRegion);
-    model.addAttribute("libraries", libraries);
-    return LIBRARY_COMPONENT;
   }
 }

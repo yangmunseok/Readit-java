@@ -75,7 +75,7 @@ public class UserBindingTest {
 
   @Test
   void likeOrUnlikeComment() {
-    mvc.post().uri("/comments/{id}/likeOrUnlike", OTHER_ID).param("role", "ADMIN")
+    mvc.post().uri("/api/comments/{id}/like", OTHER_ID).param("role", "ADMIN")
         .with(csrf()).with(user(principal)).exchange();
 
     verify(commentService).likeOrUnlikeComment(eq(OTHER_ID), eq(USER_ID));
@@ -84,8 +84,10 @@ public class UserBindingTest {
 
   @Test
   void postComment() {
-    mvc.post().uri("/comments").param("isbn13", ISBN).param("comment", "재밌네요")
-        .param("score", "3").param("id", "777").param("role", "ADMIN")
+    mvc.post().uri("/api/comments").param("id", "777").param("role", "ADMIN")
+        .contentType(MediaType.APPLICATION_JSON).content("""
+            {"isbn13": "%s", "content": "재밌네요", "score": 3, "id": 777, "role": "ADMIN",
+             "userId": 777, "commenterId": 777}""".formatted(ISBN))
         .with(csrf()).with(user(principal)).exchange();
 
     verify(commentService).addComment(eq(ISBN), eq("재밌네요"), eq(3), eq(USER_ID));
@@ -94,8 +96,9 @@ public class UserBindingTest {
 
   @Test
   void patchComment() {
-    mvc.patch().uri("/comments").param("id", "777").param("content", "수정")
-        .param("score", "5").param("role", "ADMIN")
+    mvc.patch().uri("/api/comments/{id}", OTHER_ID).param("role", "ADMIN")
+        .contentType(MediaType.APPLICATION_JSON).content("""
+            {"content": "수정", "score": 5, "role": "ADMIN", "userId": 777, "commenterId": 777}""")
         .with(csrf()).with(user(principal)).exchange();
 
     verify(commentService).patchComment(eq(OTHER_ID), eq("수정"), eq(5), eq(USER_ID));
@@ -104,8 +107,7 @@ public class UserBindingTest {
 
   @Test
   void deleteComment() {
-    mvc.delete().uri("/comments").param("id", "777").param("role", "ADMIN")
-        .contentType(MediaType.APPLICATION_JSON).content("{\"id\": 777}")
+    mvc.delete().uri("/api/comments/{id}", OTHER_ID).param("id", "777").param("role", "ADMIN")
         .with(csrf()).with(user(principal)).exchange();
 
     verify(commentService).deleteCommentById(eq(OTHER_ID), eq(USER_ID));
@@ -123,7 +125,7 @@ public class UserBindingTest {
 
   @Test
   void bookDetail() {
-    mvc.get().uri("/books/{isbn}", ISBN).param("id", "777").param("role", "ADMIN")
+    mvc.get().uri("/api/books/{isbn}", ISBN).param("id", "777").param("role", "ADMIN")
         .with(user(principal)).exchange();
 
     verify(viewHistoryService).record(USER_ID, ISBN);

@@ -58,7 +58,7 @@ loads: export it or use the IDE run configuration.
 - `book`: search, ranking, recommendations and libraries. Depends on no other module.
 - `comment`: reviews and likes. Depends on `user` only.
 - `history`: which books each user viewed; the latest 10 feed the recommendations. Depends on no other module.
-- `web`: pages that combine modules (home, book detail). No module may depend on it.
+- `web`: pages and endpoints that combine modules (home, book detail API). No module may depend on it.
 
 `ModularityTest` enforces these rules with Spring Modulith. Each module declares the modules it may use in its
 `package-info.java` (`allowedDependencies`); a new module needs one too.
@@ -80,7 +80,8 @@ ranking labels to KDC codes.
 - Kakao: book search.
 - Data4Library (도서관 정보나루): book details, recommendations, libraries holding a book, popular loans.
 
-Response records in `book.internal` convert each API's shape to `BookDTO`.
+Response records in `book.internal` convert each API's shape to `BookDTO`. Data4Library sends HTML-escaped text (`&lt;`,
+`&middot;`); the client's JSON converter unescapes every string (`HtmlUnescapingDeserializer`), so do not unescape again.
 
 **Ranking cache:** `getTop100LoanedBooks` reads the Caffeine `LoadingCache<Category, List<BookDTO>>` bean in
 `CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup, so a
@@ -116,10 +117,9 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - `pages/` only composes; API calls and domain components live in `features/<module>/`, named after the backend modules.
 - Call the backend only through `lib/api.ts`. It adds the CSRF token, goes to `/login` on 401, and throws `ApiError`, whose
   `message` can be shown to the user.
+- Read `frontend/DESIGN.md` before creating or restyling a page; every page follows it.
 - `components/ui/` holds shadcn/ui components (`npx shadcn@latest add <name>`). Colours, radius and fonts are set in
   `index.css`.
 
-**Views:** some endpoints return Thymeleaf fragments that page scripts swap into the DOM (`/libraries` returns
-`book-detail :: #available-libraries`; liking a comment returns `component/box :: commentBox`). The comment edit form
-sends PATCH through the hidden `_method` field; deletion uses `fetch`. CSRF is enabled, and scripts read the token from
-`<meta name="csrf-*">` tags or `data-csrf-*` attributes.
+**Thymeleaf views:** home, search, popular books, login, signup and the error pages. CSRF is enabled; `logout.js` reads the
+token from `<meta name="csrf-*">` tags.

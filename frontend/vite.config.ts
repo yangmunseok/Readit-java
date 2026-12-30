@@ -15,11 +15,23 @@ export default defineConfig(({ command }) => ({
     emptyOutDir: true,
   },
   server: {
-    // 로그인과 API는 로컬에서 실행 중인 Spring Boot로 보낸다.
+    // API와 아직 React로 옮기지 않은 화면은 로컬에서 실행 중인 Spring Boot로 보낸다. ^로 시작하면 정규식이다.
     proxy: Object.fromEntries(
-      ['/api', '/login', '/logout', '/signup', '/register', '/oauth2', '/images', '/fonts', '/app.css'].map(
-        (prefix) => [prefix, backend],
-      ),
+      [
+        '^/$',
+        '^/books(\\?|$)',
+        '^/books/popular',
+        '/api',
+        '/login',
+        '/logout',
+        '/signup',
+        '/register',
+        '/oauth2',
+        '/images',
+        '/fonts',
+        '/js',
+        '/app.css',
+      ].map((path) => [path, backend]),
     ),
   },
   test: { environment: 'jsdom', globals: true, setupFiles: './src/test-setup.ts' },
