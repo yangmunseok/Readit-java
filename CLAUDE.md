@@ -50,6 +50,9 @@ loads: export it or use the IDE run configuration.
 - `comment`: reviews and likes. Depends on `user` only.
 - `web`: pages that combine modules (home, book detail). No module may depend on it.
 
+`ModularityTest` enforces these rules with Spring Modulith. Each module declares the modules it may use in its
+`package-info.java` (`allowedDependencies`); a new module needs one too.
+
 A module's root package is its public API; other modules must not use its `internal` package. When a page needs data from
 several modules, compose it in `web` instead of making the modules call each other. Books are identified across modules by
 `isbn13`.
