@@ -19,6 +19,7 @@ import org.spring.createa.demoproject.book.Category;
 import org.spring.createa.demoproject.book.ExternalBookService;
 import org.spring.createa.demoproject.comment.CommentService;
 import org.spring.createa.demoproject.comment.CommentView;
+import org.spring.createa.demoproject.history.ViewHistoryService;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +48,9 @@ public class UserBindingTest {
 
   @MockitoBean
   ExternalBookService externalBookService;
+
+  @MockitoBean
+  ViewHistoryService viewHistoryService;
 
   User loginUser;
   UserPrincipal principal;
@@ -111,9 +115,9 @@ public class UserBindingTest {
   @Test
   void home() {
     mvc.get().uri("/").param("id", "777").param("role", "ADMIN")
-        .param("isbns", "other").with(user(principal)).exchange();
+        .with(user(principal)).exchange();
 
-    verify(externalBookService).getRecommendations(null);
+    verify(viewHistoryService).findRecentIsbns(USER_ID);
     assertUserUnchanged();
   }
 
@@ -122,7 +126,7 @@ public class UserBindingTest {
     mvc.get().uri("/books/{isbn}", ISBN).param("id", "777").param("role", "ADMIN")
         .with(user(principal)).exchange();
 
-    verify(externalBookService).findBookByIsbn(ISBN);
+    verify(viewHistoryService).record(USER_ID, ISBN);
     assertUserUnchanged();
   }
 
