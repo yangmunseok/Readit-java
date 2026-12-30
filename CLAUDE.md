@@ -38,7 +38,7 @@ loads: export it or use the IDE run configuration.
 - Spring context tests need `@ActiveProfiles("test")`. It selects `CSVBookRankingProvider` (CSV files in
   `src/test/resources/csv`) over the API-backed `BookRankingProviderImpl`.
 - `src/test/resources/application.properties` configures H2 and replaces the main file rather than merging with it, so
-  new properties must be added to both. It is git-ignored, so a fresh clone lacks it.
+  new properties must be added to both.
 
 ## Architecture
 
