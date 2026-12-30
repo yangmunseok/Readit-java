@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.user;
+package org.spring.createa.demoproject.user.internal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,7 +25,6 @@ public class User {
   private String name;
   private String role;
   private String provider = "local";
-  private String bookOfInterest;
 
   public User() {
   }
@@ -36,16 +35,6 @@ public class User {
     this.role = role;
     this.provider = provider;
     this.password = password;
-  }
-
-  public void addSearchHistory(String isbn) {
-    if (bookOfInterest == null) {
-      bookOfInterest = isbn;
-    }
-    if (bookOfInterest.contains(isbn)) {
-      return;
-    }
-    bookOfInterest += "," + isbn;
   }
 
   @Override
@@ -70,7 +59,6 @@ public class User {
         ", name='" + name + '\'' +
         ", role='" + role + '\'' +
         ", provider='" + provider + '\'' +
-        ", bookOfInterest=" + bookOfInterest +
         '}';
   }
 }

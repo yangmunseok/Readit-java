@@ -1,6 +1,5 @@
 package org.spring.createa.demoproject.user.internal;
 
-import org.spring.createa.demoproject.user.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserRepository extends JpaRepository<User, Integer> {

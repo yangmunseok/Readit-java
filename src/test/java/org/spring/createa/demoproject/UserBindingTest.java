@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -12,17 +11,16 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.book.BookDTO;
 import org.spring.createa.demoproject.book.Category;
 import org.spring.createa.demoproject.book.ExternalBookService;
-import org.spring.createa.demoproject.comment.Comment;
 import org.spring.createa.demoproject.comment.CommentService;
-import org.spring.createa.demoproject.user.User;
-import org.spring.createa.demoproject.user.UserPrincipal;
+import org.spring.createa.demoproject.comment.CommentView;
+import org.spring.createa.demoproject.user.internal.User;
+import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -57,14 +55,11 @@ public class UserBindingTest {
   void init() {
     loginUser = new User("tester@mail.com", "tester", "USER", "local", "pass");
     loginUser.setId(USER_ID);
-    loginUser.setBookOfInterest(ISBN);
     principal = UserPrincipal.builder().user(loginUser).name("tester").build();
 
-    Comment comment = new Comment(ISBN, "재밌네요", 3, loginUser);
-    comment.setId(OTHER_ID);
-    comment.setLiker(Set.of());
-    when(commentService.findCommentById(anyInt())).thenReturn(comment);
-    when(commentService.patchComment(anyInt(), any(), any(), any())).thenReturn(comment);
+    CommentView comment = new CommentView(OTHER_ID, ISBN, "재밌네요", 3, 0, "tester", false, true);
+    when(commentService.findCommentById(anyInt(), anyInt())).thenReturn(comment);
+    when(commentService.patchComment(anyInt(), any(), any(), anyInt())).thenReturn(comment);
 
     BookDTO book = new BookDTO(1, "아몬드", "손원평", "창비", null, "2017", ISBN, null, null, null,
         null, "설명", "https://example.com/book.jpg", 1);
@@ -79,7 +74,7 @@ public class UserBindingTest {
     mvc.post().uri("/comments/{id}/likeOrUnlike", OTHER_ID).param("role", "ADMIN")
         .with(csrf()).with(user(principal)).exchange();
 
-    verify(commentService).likeOrUnlikeComment(eq(OTHER_ID), same(loginUser));
+    verify(commentService).likeOrUnlikeComment(eq(OTHER_ID), eq(USER_ID));
     assertUserUnchanged();
   }
 
@@ -89,7 +84,7 @@ public class UserBindingTest {
         .param("score", "3").param("id", "777").param("role", "ADMIN")
         .with(csrf()).with(user(principal)).exchange();
 
-    verify(commentService).addComment(eq(ISBN), eq("재밌네요"), eq(3), same(loginUser));
+    verify(commentService).addComment(eq(ISBN), eq("재밌네요"), eq(3), eq(USER_ID));
     assertUserUnchanged();
   }
 
@@ -99,7 +94,7 @@ public class UserBindingTest {
         .param("score", "5").param("role", "ADMIN")
         .with(csrf()).with(user(principal)).exchange();
 
-    verify(commentService).patchComment(eq(OTHER_ID), eq("수정"), eq(5), same(loginUser));
+    verify(commentService).patchComment(eq(OTHER_ID), eq("수정"), eq(5), eq(USER_ID));
     assertUserUnchanged();
   }
 
@@ -109,16 +104,16 @@ public class UserBindingTest {
         .contentType(MediaType.APPLICATION_JSON).content("{\"id\": 777}")
         .with(csrf()).with(user(principal)).exchange();
 
-    verify(commentService).deleteCommentById(eq(OTHER_ID), same(loginUser));
+    verify(commentService).deleteCommentById(eq(OTHER_ID), eq(USER_ID));
     assertUserUnchanged();
   }
 
   @Test
   void home() {
     mvc.get().uri("/").param("id", "777").param("role", "ADMIN")
-        .param("bookOfInterest", "other").with(user(principal)).exchange();
+        .param("isbns", "other").with(user(principal)).exchange();
 
-    verify(externalBookService).getRecommendations(ISBN);
+    verify(externalBookService).getRecommendations(null);
     assertUserUnchanged();
   }
 
@@ -134,6 +129,5 @@ public class UserBindingTest {
   private void assertUserUnchanged() {
     assertThat(loginUser.getId()).isEqualTo(USER_ID);
     assertThat(loginUser.getRole()).isEqualTo("USER");
-    assertThat(loginUser.getBookOfInterest()).isEqualTo(ISBN);
   }
 }

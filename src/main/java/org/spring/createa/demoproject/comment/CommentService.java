@@ -3,9 +3,12 @@ package org.spring.createa.demoproject.comment;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import org.spring.createa.demoproject.comment.internal.Comment;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
-import org.spring.createa.demoproject.user.User;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.spring.createa.demoproject.user.UserQueryService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -14,51 +17,54 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class CommentService {
 
-  CommentRepository commentRepository;
+  private static final String UNKNOWN_USER = "알 수 없음";
 
-  @Autowired
-  public CommentService(CommentRepository commentRepository) {
+  private final CommentRepository commentRepository;
+  private final UserQueryService userQueryService;
+
+  public CommentService(CommentRepository commentRepository, UserQueryService userQueryService) {
     this.commentRepository = commentRepository;
-  }
-
-  public Comment addComment(String isbn13, String comment, int score, User commenter) {
-    Comment newComment = new Comment(isbn13, comment, score, commenter);
-    return commentRepository.save(newComment);
+    this.userQueryService = userQueryService;
   }
 
   @Transactional
-  public void likeOrUnlikeComment(int commentId, User user) {
+  public CommentView addComment(String isbn13, String comment, int score, int userId) {
+    Comment newComment = commentRepository.save(new Comment(isbn13, comment, score, userId));
+    return toView(newComment, userId);
+  }
+
+  @Transactional
+  public void likeOrUnlikeComment(int commentId, int userId) {
     Comment comment = commentRepository.findCommentById(commentId);
-    if (comment.getLiker().contains(user)) {
+    if (comment.getLikerIds().remove(userId)) {
       comment.setLikes(comment.getLikes() - 1);
-      comment.getLiker().remove(user);
-      commentRepository.save(comment);
-      return;
+    } else {
+      comment.getLikerIds().add(userId);
+      comment.setLikes(comment.getLikes() + 1);
     }
-    comment.setLikes(comment.getLikes() + 1);
-    comment.getLiker().add(user);
     commentRepository.save(comment);
   }
 
-  public List<Comment> findCommentsByIsbn13(String isbn13) {
-    return commentRepository.findCommentsByIsbn13(isbn13);
+  @Transactional(readOnly = true)
+  public List<CommentView> findCommentsByIsbn13(String isbn13, int viewerId) {
+    return toViews(commentRepository.findCommentsByIsbn13(isbn13), viewerId);
   }
 
   @Transactional
-  public void deleteCommentById(int commentId, User user) {
+  public void deleteCommentById(int commentId, int userId) {
     Comment exComment = commentRepository.findCommentById(commentId);
-    if (!exComment.getCommenter().equals(user)) {
+    if (!exComment.isWrittenBy(userId)) {
       throw new CommentAccessDeniedException("다른 사람의 댓글을 삭제할 수 없습니다.");
     }
     commentRepository.deleteCommentById(exComment.getId());
   }
 
   @Transactional
-  public Comment patchComment(int commentId, String content,
+  public CommentView patchComment(int commentId, String content,
       @Min(value = 1, message = "별점은 최소 1점이어야 합니다.")
-      @Max(value = 5, message = "별점은 최대 5점이어야 합니다.") Integer score, User user) {
+      @Max(value = 5, message = "별점은 최대 5점이어야 합니다.") Integer score, int userId) {
     Comment exComment = commentRepository.findCommentById(commentId);
-    if (!exComment.getCommenter().equals(user)) {
+    if (!exComment.isWrittenBy(userId)) {
       throw new CommentAccessDeniedException("다른 사람의 댓글을 변경할 수 없습니다.");
     }
 
@@ -68,14 +74,27 @@ public class CommentService {
     exComment.setContent(content);
     exComment.setScore(score);
 
-    return commentRepository.save(exComment);
+    return toView(commentRepository.save(exComment), userId);
   }
 
-  public Comment findCommentById(int id) {
-    return commentRepository.findCommentById(id);
+  @Transactional(readOnly = true)
+  public CommentView findCommentById(int id, int viewerId) {
+    Comment comment = commentRepository.findCommentById(id);
+    return comment == null ? null : toView(comment, viewerId);
   }
 
-  public Comment findCommentByIdWithCommenterAndLiker(int id) {
-    return commentRepository.findCommentByIdWithCommenterAndLiker(id);
+  private CommentView toView(Comment comment, int viewerId) {
+    return toViews(List.of(comment), viewerId).getFirst();
+  }
+
+  private List<CommentView> toViews(List<Comment> comments, int viewerId) {
+    Map<Integer, String> names = userQueryService.findNamesByIds(comments.stream()
+        .map(Comment::getCommenterId).filter(Objects::nonNull).collect(Collectors.toSet()));
+    return comments.stream()
+        .map(comment -> new CommentView(comment.getId(), comment.getIsbn13(), comment.getContent(),
+            comment.getScore(), comment.getLikes(),
+            names.getOrDefault(comment.getCommenterId(), UNKNOWN_USER),
+            comment.getLikerIds().contains(viewerId), comment.isWrittenBy(viewerId)))
+        .toList();
   }
 }

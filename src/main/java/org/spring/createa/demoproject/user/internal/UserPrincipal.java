@@ -1,12 +1,12 @@
-package org.spring.createa.demoproject.user;
+package org.spring.createa.demoproject.user.internal;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import lombok.Builder;
-import lombok.Getter;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.spring.createa.demoproject.user.UserSummary;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,13 +17,16 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 @Builder
 public class UserPrincipal implements UserDetails, OidcUser {
 
-  @Getter
   private User user;
   private Map<String, Object> attributes;
   private Map<String, Object> claims;
   private OidcUserInfo oidcUserInfo;
   private OidcIdToken oidcIdToken;
   private String name;
+
+  public UserSummary getSummary() {
+    return new UserSummary(user.getId(), user.getName());
+  }
 
   @Override
   public Map<String, Object> getAttributes() {

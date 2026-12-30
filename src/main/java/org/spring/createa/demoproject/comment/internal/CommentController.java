@@ -1,12 +1,11 @@
 package org.spring.createa.demoproject.comment.internal;
 
 import jakarta.validation.Valid;
-import org.spring.createa.demoproject.comment.Comment;
 import org.spring.createa.demoproject.comment.CommentService;
-import org.spring.createa.demoproject.user.User;
-import org.spring.createa.demoproject.user.UserPrincipal;
+import org.spring.createa.demoproject.comment.CommentView;
+import org.spring.createa.demoproject.user.CurrentUser;
+import org.spring.createa.demoproject.user.UserSummary;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,38 +27,38 @@ public class CommentController {
     this.commentService = commentService;
   }
 
-  @ModelAttribute
-  User populateUser(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-    return userPrincipal.getUser();
+  @ModelAttribute("user")
+  UserSummary populateUser(@CurrentUser UserSummary user) {
+    return user;
   }
 
   @PostMapping("/comments")
   String postComment(@ModelAttribute @Valid PostCommentRequestBody body,
-      @ModelAttribute(binding = false) User user) {
-    commentService.addComment(body.isbn13(), body.comment(), body.score(), user);
+      @CurrentUser UserSummary user) {
+    commentService.addComment(body.isbn13(), body.comment(), body.score(), user.id());
     return "redirect:/books/" + body.isbn13();
   }
 
   @PostMapping("/comments/{id}/likeOrUnlike")
   String likeOrUnlikeComment(@PathVariable int id,
-      @ModelAttribute(binding = false) User user, Model model) {
-    commentService.likeOrUnlikeComment(id, user);
-    model.addAttribute("comment", commentService.findCommentById(id));
+      @CurrentUser UserSummary user, Model model) {
+    commentService.likeOrUnlikeComment(id, user.id());
+    model.addAttribute("comment", commentService.findCommentById(id, user.id()));
     return COMPONENT_BOX_COMMENT_BOX;
   }
 
   @ResponseBody
   @DeleteMapping("/comments")
   void deleteComment(@RequestBody DeleteCommentRequestBody body,
-      @ModelAttribute(binding = false) User user) {
-    commentService.deleteCommentById(body.id(), user);
+      @CurrentUser UserSummary user) {
+    commentService.deleteCommentById(body.id(), user.id());
   }
 
   @PatchMapping("/comments")
   String patchComment(PatchCommentRequestBody body,
-      @ModelAttribute(binding = false) User user, Model model) {
-    Comment comment = commentService.patchComment(body.id(), body.content(), body.score(), user);
-    model.addAttribute("comment", comment);
-    return "redirect:/books/" + comment.getIsbn13();
+      @CurrentUser UserSummary user) {
+    CommentView comment = commentService.patchComment(body.id(), body.content(), body.score(),
+        user.id());
+    return "redirect:/books/" + comment.isbn13();
   }
 }
