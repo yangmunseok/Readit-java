@@ -6,7 +6,9 @@ import java.util.Arrays;
 import java.util.List;
 import org.spring.createa.demoproject.domain.Category;
 import org.spring.createa.demoproject.dto.BookDTO;
+import org.spring.createa.demoproject.dto.BookSearchResult;
 import org.spring.createa.demoproject.dto.Library;
+import org.spring.createa.demoproject.dto.response.KakaoSearchBookResponse;
 import org.spring.createa.demoproject.dto.response.SearchLibrariesResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -14,16 +16,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class ExternalBookServiceImpl implements ExternalBookService {
 
+  // 카카오 도서 검색 API가 허용하는 마지막 페이지
+  private static final int KAKAO_MAX_PAGE = 50;
+
   Data4LibraryServiceApi data4LibraryServiceApi;
-  NaverBookSearchApi naverBookSearchApi;
   KakaoBookSearchApi kakaoBookSearchApi;
   LoadingCache<Category, List<BookDTO>> bookCache;
-
-  @Value("${api.naverlibrary.client.id}")
-  String NAVER_LIBRARY_API_ID;
-
-  @Value("${api.naverlibrary.client.secret}")
-  String NAVER_LIBRARY_API_SECRET;
 
   @Value("${api.data4library.key}")
   String authKey;
@@ -34,10 +32,9 @@ public class ExternalBookServiceImpl implements ExternalBookService {
   String format = "json";
 
   public ExternalBookServiceImpl(Data4LibraryServiceApi data4LibraryServiceApi,
-      NaverBookSearchApi naverBookSearchApi, KakaoBookSearchApi kakaoBookSearchApi,
+      KakaoBookSearchApi kakaoBookSearchApi,
       LoadingCache<Category, List<BookDTO>> bookCache) {
     this.data4LibraryServiceApi = data4LibraryServiceApi;
-    this.naverBookSearchApi = naverBookSearchApi;
     this.kakaoBookSearchApi = kakaoBookSearchApi;
     this.bookCache = bookCache;
   }
@@ -64,10 +61,13 @@ public class ExternalBookServiceImpl implements ExternalBookService {
   }
 
   @Override
-  public List<BookDTO> searchBooks(String query, Integer pageNo, Integer pageSize) {
+  public BookSearchResult searchBooks(String query, Integer pageNo, Integer pageSize) {
     pageNo = pageNo == null ? 1 : pageNo;
     pageSize = pageSize == null ? 20 : pageSize;
-    return kakaoBookSearchApi.searchBook(query, pageNo, pageSize, authorization).books();
+    KakaoSearchBookResponse response = kakaoBookSearchApi.searchBook(query, pageNo, pageSize,
+        authorization);
+    int totalPages = Math.ceilDiv(response.meta().pageableCount(), pageSize);
+    return new BookSearchResult(response.books(), Math.min(totalPages, KAKAO_MAX_PAGE));
   }
 
   @Override

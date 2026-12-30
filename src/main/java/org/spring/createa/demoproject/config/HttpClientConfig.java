@@ -3,7 +3,6 @@ package org.spring.createa.demoproject.config;
 import lombok.extern.slf4j.Slf4j;
 import org.spring.createa.demoproject.service.Data4LibraryServiceApi;
 import org.spring.createa.demoproject.service.KakaoBookSearchApi;
-import org.spring.createa.demoproject.service.NaverBookSearchApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
@@ -12,8 +11,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 @Slf4j
 @Configuration(proxyBeanMethods = false)
-@ImportHttpServices({Data4LibraryServiceApi.class, NaverBookSearchApi.class,
-    KakaoBookSearchApi.class})
+@ImportHttpServices({Data4LibraryServiceApi.class, KakaoBookSearchApi.class})
 public class HttpClientConfig {
 
   @Bean

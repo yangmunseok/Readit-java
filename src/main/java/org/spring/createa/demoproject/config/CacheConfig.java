@@ -11,12 +11,10 @@ import org.spring.createa.demoproject.service.BookRankingProvider;
 import org.spring.createa.demoproject.service.ExternalBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@EnableCaching
 @Slf4j
 public class CacheConfig {
 

@@ -67,10 +67,10 @@
     </li>
     <li th:each="number: ${numbers}" class="pagination">
       <a th:if="${number}==${currentPage}" th:text="${number}"
-         th:href="@{/books(keyword=${keyword},pageNo=${number})}"
+         th:href="@{/books(query=${query},pageNo=${number},pageSize=${pageSize})}"
          class="flex text-blue-500 font-bold underline underline-offset-4 decoration-4 decoration-blue-500 w-10 h-10 justify-center items-center"/>
       <a th:unless="${number}==${currentPage}" th:text="${number}"
-         th:href="@{/books(keyword=${keyword},pageNo=${number})}"
+         th:href="@{/books(query=${query},pageNo=${number},pageSize=${pageSize})}"
          class="flex text-black w-10 h-10 justify-center items-center"/>
     </li>
     <li class="flex text-black w-10 h-10 justify-center items-center">
