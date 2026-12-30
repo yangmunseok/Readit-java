@@ -2,8 +2,10 @@ package org.spring.createa.demoproject.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.spring.createa.demoproject.domain.User;
+import org.spring.createa.demoproject.dto.request.RegisterRequestBody;
 import org.spring.createa.demoproject.exception.DuplicateUserException;
 import org.spring.createa.demoproject.service.UserService;
 import org.springframework.stereotype.Controller;
@@ -35,19 +37,25 @@ public class AuthController {
   }
 
   @PostMapping("/register")
-  public String register(@ModelAttribute User user, HttpServletRequest request,
+  public String register(@ModelAttribute RegisterRequestBody body, HttpServletRequest request,
       RedirectAttributes redirectAttributes) {
     try {
-      String password = user.getPassword();
-      userService.register(user);
-      request.login(user.getName(), password);
+      userService.register(
+          new User(body.email(), body.name(), "USER", "local", body.password()));
+
+      //세션 고정 공격을 막기 위해 기존 세션을 버리고 새 세션에서 로그인한다.
+      HttpSession oldSession = request.getSession(false);
+      if (oldSession != null) {
+        oldSession.invalidate();
+      }
+      request.login(body.name(), body.password());
     } catch (DuplicateUserException e) {
       //회원가입 실패시 회원가입 실패한 이유가 화면에 출력되게 한다.
       redirectAttributes.addFlashAttribute("message", e.getMessage());
 
       //회원가입이 실패했을 때 실패한 유저네임과 이메일을 화원가입창에 유지시킨다.
-      redirectAttributes.addFlashAttribute("name", user.getName());
-      redirectAttributes.addFlashAttribute("email", user.getEmail());
+      redirectAttributes.addFlashAttribute("name", body.name());
+      redirectAttributes.addFlashAttribute("email", body.email());
 
       return "redirect:/signup";
     } catch (ServletException e) {

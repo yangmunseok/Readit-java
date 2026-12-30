@@ -1,0 +1,82 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Readit is a server-rendered book search, library availability and review site: Spring Boot 4, Java 25, Maven, Thymeleaf,
+Tailwind v4. User-facing messages are in Korean.
+
+## Commands
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # local MySQL (readit_db)
+./mvnw clean package -DskipTests
+./mvnw test
+./mvnw test -Dtest=CommentTest                          # one class
+./mvnw test -Dtest=CommentTest#checkCommenter           # one method
+```
+
+Tailwind: `src/main/resources/static/app.css` is generated but committed. After changing classes in templates, rebuild
+it from `src/main/frontend` with `npm run build` (or `npm run watch`). Maven does not do this.
+
+No linter is configured. CI (`.github/workflows/test.yml`) runs every test except `ReaditTests`; the Docker build skips tests.
+
+### Environment variables
+
+`application.properties` has `${...}` placeholders without defaults (OAuth clients, API keys, DB credentials), so both
+the app and the tests need them set. The variable names are in the git-ignored `.env`, which nothing in the project
+loads: export it or use the IDE run configuration.
+
+- Dummy values are enough for most tests. `ReaditTests` calls the live Kakao and Data4Library APIs, so it needs real
+  keys.
+- `KAKAO_OAUTH_CLIENT_ID` is also used as the Kakao book search API key.
+- Startup needs network access, because the Kakao OIDC `issuer-uri` is resolved then.
+
+### Profiles
+
+- `prod` (PostgreSQL) is the default active profile; `dev` uses MySQL. Schema comes from `ddl-auto=update`; there are no
+  migrations.
+- Spring context tests need `@ActiveProfiles("test")`. It selects `CSVBookRankingProvider` (CSV files in
+  `src/test/resources/csv`) over the API-backed `BookRankingProviderImpl`.
+- `src/test/resources/application.properties` configures H2 and replaces the main file rather than merging with it, so
+  new properties must be added to both.
+
+## Architecture
+
+**Book data is not stored locally.** Books come from external APIs as `BookDTO`, and only `User` and `Comment` are
+persisted in practice. Comments reference books by `isbn13` string, with no foreign key. The `Book` and `BookRanking`
+entities and `BookRepository` are not used by any service. `BookRanking` has its own nested `Category`; the one in use
+is `domain.Category`, which maps Korean labels to KDC codes.
+
+**External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
+`@ImportHttpServices`. `ExternalBookServiceImpl` is the facade over them:
+
+- Kakao: book search. The README says Naver, but `NaverBookSearchApi` is deprecated and unused.
+- Data4Library (도서관 정보나루): book details, recommendations, libraries holding a book, popular loans.
+
+Response records in `dto/response` convert each API's shape to `BookDTO`.
+
+**Ranking cache:** `getTop100LoanedBooks` reads the Caffeine `LoadingCache<Category, List<BookDTO>>` bean in
+`CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup, so a
+ranking API failure can stop the app from booting. The `spring.cache.*` properties do not affect this cache, and no
+`@Cacheable` is used, so search results are not cached.
+
+**Authentication:** form login and OIDC (Google, Kakao) both produce a `UserPrincipal` wrapping the `User` entity.
+`CustomOidcUserService` registers OIDC users on first login. Everything requires login except the paths listed in
+`SecurityConfig`; `/js/**` is not listed, so scripts on public pages need to be inline or added there.
+
+**The `User` in controllers:** `BookController` and `CommentController` expose the session's `User` through an
+`@ModelAttribute` method.
+
+- It is a detached object kept in the session. `addSearchHistory` changes only that copy, so the history behind
+  recommendations is lost when the session ends.
+- Always take it as `@ModelAttribute(binding = false) User user`. Without `binding = false`, Spring copies request
+  parameters and path variables onto the session user (`/comments/{id}/likeOrUnlike` would overwrite `user.id`).
+  `UserBindingTest` covers this; extend it when adding handlers.
+
+`/register` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
+and overwrite that account.
+
+**Views:** some endpoints return Thymeleaf fragments that page scripts swap into the DOM (`/libraries` returns
+`book-detail :: #available-libraries`; liking a comment returns `component/box :: commentBox`). The comment edit form
+sends PATCH through the hidden `_method` field; deletion uses `fetch`. CSRF is enabled, and scripts read the token from
+`<meta name="csrf-*">` tags or `data-csrf-*` attributes.
