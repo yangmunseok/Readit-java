@@ -8,7 +8,7 @@ Tailwind v4. User-facing messages are in Korean.
 ## Commands
 
 ```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # local MySQL (readit_db)
+./mvnw spring-boot:run                                  # dev profile, local MySQL (readit_db)
 ./mvnw clean package -DskipTests
 ./mvnw test
 ./mvnw test -Dtest=CommentTest                          # one class
@@ -33,7 +33,8 @@ loads: export it or use the IDE run configuration.
 
 ### Profiles
 
-- `prod` (PostgreSQL) is the default active profile; `dev` uses MySQL. Schema comes from `ddl-auto=update`; there are no
+- `SPRING_PROFILES_ACTIVE` selects the profile; do not set `spring.profiles.active` in a properties file. Without it the
+  app uses `dev` (MySQL). The `Dockerfile` sets `prod` (PostgreSQL). Schema comes from `ddl-auto=update`; there are no
   migrations.
 - Spring context tests need `@ActiveProfiles("test")`. It selects `CSVBookRankingProvider` (CSV files in
   `src/test/resources/csv`) over the API-backed `BookRankingProviderImpl`.
