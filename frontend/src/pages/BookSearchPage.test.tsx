@@ -25,6 +25,7 @@ beforeEach(() => {
   requests = []
   respond = () => Response.json({ books: [almond], totalPages: 1 })
   vi.stubGlobal('fetch', async (url: string) => {
+    if (url === '/api/me') return new Response(null, { status: 204 })
     requests.push(url)
     return respond()
   })

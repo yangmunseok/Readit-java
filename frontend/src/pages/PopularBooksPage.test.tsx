@@ -31,6 +31,7 @@ beforeEach(() => {
   requests = []
   failing = undefined
   vi.stubGlobal('fetch', async (url: string) => {
+    if (url === '/api/me') return new Response(null, { status: 204 })
     requests.push(url)
     if (failing && url.startsWith(failing)) {
       return Response.json({ detail: '도서 정보를 불러오지 못했습니다.' }, { status: 502 })

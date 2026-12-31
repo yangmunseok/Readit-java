@@ -92,10 +92,12 @@ The form login filter handles `POST /api/login` (form-encoded, not JSON): 204, o
 login redirects to `/login?error=<code>`; `LoginPage` turns the code into a message.
 `CustomOidcUserService` registers OIDC users on first login. They are found by email and provider, so a login without an
 email is refused; a missing or taken name gets a number added (Kakao is not asked for the nickname).
-Everything requires login except the paths listed in `SecurityConfig`.
+Pages and reading books or reviews are public; writing reviews, likes and recommendations need a login. `SecurityConfig` lists
+the public `/api/**` endpoints, so a new one needs a login by default. Everything outside `/api/**` is public: never return
+user data there.
 
 **The logged-in user:** the `User` entity (password hash, email) stays inside `user.internal`. Controllers take
-`@CurrentUser UserSummary user`, which holds only `id` and `name`. Do not bind request data to an entity or to anything
+`@CurrentUser UserSummary user`, which holds only `id` and `name` and is null on public endpoints without a login. Do not bind request data to an entity or to anything
 kept in the session; `UserBindingTest` covers this, so extend it when adding handlers.
 
 - `comment` stores plain user ids and gets names from `UserQueryService`. `CommentService` returns `CommentView`, whose
@@ -109,7 +111,7 @@ and overwrite that account.
 serves its own `*ApiController`, and endpoints that combine modules live in `web`.
 
 - Without a login it answers 401 with no body instead of redirecting; `api.ts` goes to `/login` only for those. `/api/csrf`,
-  `/api/signup` and `/api/login` are public. Writes need the token from `GET /api/csrf` in the header it names.
+  `/api/signup` and `/api/login` work without one. Writes need the token from `GET /api/csrf` in the header it names.
 - Errors are `ProblemDetail` JSON, whose `detail` is a Korean message for the user where the app sets one
   (`ApiExceptionHandler`, which applies only to `@RestController`).
 - Take ISBNs as `@Isbn13 String`, which rejects anything but 13 digits before an external API is called.
@@ -123,6 +125,8 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - `pages/` only composes; API calls and domain components live in `features/<module>/`, named after the backend modules.
 - Call the backend only through `lib/api.ts`. It adds the CSRF token, goes to `/login` on 401, and throws `ApiError`, whose
   `message` can be shown to the user.
+- `useMe()` gives `null` without a login and `undefined` while loading. Link to the login page with `LoginLink`, which brings
+  the user back afterwards (`lib/returnPath.ts`; OIDC logins return through `/login/success`).
 - Read `frontend/DESIGN.md` before creating or restyling a page; every page follows it.
 - `components/ui/` holds shadcn/ui components (`npx shadcn@latest add <name>`). Colours, radius and fonts are set in
   `index.css`.

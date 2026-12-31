@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -55,19 +56,18 @@ public class SecurityConfig {
         .authorizeHttpRequests(
             // 오류 응답까지 막으면 로그인하지 않은 요청의 오류가 로그인 화면으로 바뀐다.
             auth -> auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/ping", "/login", "/signup",
-                    "/api/csrf", "/api/signup",
-                    "/oauth2",
-                    "/app/**",
-                    "/fonts/**").permitAll()
-                .anyRequest()
-                .authenticated())
+                .requestMatchers(HttpMethod.GET, "/api/me", "/api/csrf", "/api/books",
+                    "/api/books/**", "/api/comments").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/signup").permitAll()
+                .requestMatchers("/api/**").authenticated()
+                // 나머지는 React 화면과 파일이다. 회원의 정보는 /api/**로만 내보낸다.
+                .anyRequest().permitAll())
         .formLogin(
             form -> form.loginPage("/login").loginProcessingUrl("/api/login")
                 .successHandler((request, response, authentication) ->
                     response.setStatus(HttpStatus.NO_CONTENT.value()))
                 .failureHandler(this::explainLoginFailure))
-        .oauth2Login(oauth -> oauth.loginPage("/login").defaultSuccessUrl("/", true)
+        .oauth2Login(oauth -> oauth.loginPage("/login").defaultSuccessUrl("/login/success", true)
             .failureHandler(this::redirectToLoginWithCode)
             .userInfoEndpoint(user -> user.oidcUserService(customOidcUserService)))
         .build();

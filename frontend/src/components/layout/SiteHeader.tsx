@@ -1,11 +1,14 @@
 import { useMutation } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useMe } from '@/features/user/api'
+import { LoginLink } from '@/features/user/LoginLink'
 import { api } from '@/lib/api'
 
 /** 화면에 큰 검색창이 따로 있으면 showSearch를 끈다. */
 export function SiteHeader({ showSearch = true }: { showSearch?: boolean }) {
-  // 실패해도 홈을 새로 열어 실제 로그인 상태를 보여준다. 로그아웃됐으면 로그인 화면으로 넘어간다.
+  const { data: me } = useMe()
+  // 실패해도 홈을 새로 열어 실제 로그인 상태를 보여준다.
   const logout = useMutation({
     mutationFn: () => api.post<void>('/logout'),
     onSettled: () => window.location.assign('/'),
@@ -44,15 +47,22 @@ export function SiteHeader({ showSearch = true }: { showSearch?: boolean }) {
               </Button>
             </>
           )}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="-mr-3 text-muted-foreground"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-          >
-            로그아웃
-          </Button>
+          {me && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="-mr-3 text-muted-foreground"
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
+            >
+              로그아웃
+            </Button>
+          )}
+          {me === null && (
+            <Button asChild variant="ghost" size="sm" className="-mr-3">
+              <LoginLink>로그인</LoginLink>
+            </Button>
+          )}
         </div>
       </div>
     </header>

@@ -81,17 +81,44 @@ public class JsonApiTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"/api/me", "/api/books?query=a", "/api/books/popular",
-      "/api/books/categories", "/api/books/1", "/api/recommendations", "/api/comments?isbn13=1"})
-  @DisplayName("로그인하지 않으면 로그인 화면 대신 401을 돌려준다")
-  void unauthorized(String uri) {
-    assertThat(mvc.get().uri(uri).accept(MediaType.TEXT_HTML)).hasStatus(401);
+  @CsvSource({"GET, /api/recommendations", "GET, /api/none", "POST, /api/comments",
+      "PATCH, /api/comments/1", "DELETE, /api/comments/1", "POST, /api/comments/1/like"})
+  @DisplayName("추천과 리뷰 쓰기는 로그인해야 하고, 로그인 화면으로 보내는 대신 본문 없는 401로 답한다")
+  void unauthorized(String method, String uri) {
+    assertThat(mvc.method(HttpMethod.valueOf(method)).uri(uri).with(csrf())
+        .accept(MediaType.TEXT_HTML).contentType(MediaType.APPLICATION_JSON)
+        .content(comment("재밌네요", 5))).hasStatus(401).body().isEmpty();
+    assertThat(commentRepository.count()).isZero();
   }
 
   @Test
-  @DisplayName("화면은 전처럼 로그인 화면으로 보낸다")
-  void pagesStillRedirect() {
-    assertThat(mvc.get().uri("/").accept(MediaType.TEXT_HTML)).hasStatus3xxRedirection();
+  @DisplayName("로그인하지 않아도 책을 찾아볼 수 있고, 조회 기록은 남지 않는다")
+  void anonymousBooks() {
+    when(externalBookService.searchBooks("a", 1, 20))
+        .thenReturn(new BookSearchResult(List.of(book), 1));
+
+    for (String uri : List.of("/api/books?query=a", "/api/books/popular", "/api/books/categories",
+        "/api/books/" + ISBN, "/api/books/" + ISBN + "/libraries?region=11&dtlRegion=11010")) {
+      assertThat(mvc.get().uri(uri)).as(uri).hasStatusOk();
+    }
+    assertThat(viewedBookRepository.count()).isZero();
+  }
+
+  @Test
+  @DisplayName("로그인하지 않아도 리뷰를 읽을 수 있고, 내 리뷰나 좋아요로 표시되지 않는다")
+  void anonymousComments() {
+    int id = commentService.addComment(ISBN, "재밌네요", 5, me.getId()).id();
+    commentService.likeOrUnlikeComment(id, me.getId());
+
+    assertThat(mvc.get().uri("/api/comments?isbn13=" + ISBN)).hasStatusOk().bodyJson()
+        .extractingPath("$[0]").asMap().containsEntry("commenterName", "나")
+        .containsEntry("likes", 1).containsEntry("mine", false).containsEntry("liked", false);
+  }
+
+  @Test
+  @DisplayName("로그인하지 않았으면 내 정보는 204다")
+  void anonymousMe() {
+    assertThat(mvc.get().uri("/api/me")).hasStatus(204).body().isEmpty();
   }
 
   @Test

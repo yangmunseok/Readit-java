@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Section } from '@/components/layout/Section'
+import { Prompt } from '@/components/Prompt'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { type Book, useRecommendedBooks } from './api'
 import { BookLink } from './BookLink'
 
-/** 최근에 본 책을 바탕으로 한 추천 도서. 추천할 책이 없으면 추천받는 방법을 알려준다. */
+/** 최근에 본 책을 바탕으로 한 추천 도서. 추천할 책이 없으면 추천받는 방법을 알려준다. 로그인한 사용자에게만 쓴다. */
 export function RecommendedBooks({ userName }: { userName?: string }) {
   const { data: books, error } = useRecommendedBooks()
   const reader = userName ? `${userName}님` : '회원님'
@@ -22,12 +23,9 @@ export function RecommendedBooks({ userName }: { userName?: string }) {
         </p>
       )}
       {books?.length === 0 && (
-        <div className="flex flex-col items-start gap-4 rounded-lg bg-muted px-6 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p>책의 정보를 조회하면 {reader}에게 맞는 책을 추천해 드려요.</p>
-          <Button asChild variant="outline" size="sm">
-            <a href="/books/popular">인기 도서 둘러보기</a>
-          </Button>
-        </div>
+        <Prompt action={<a href="/books/popular">인기 도서 둘러보기</a>}>
+          책의 정보를 조회하면 {reader}에게 맞는 책을 추천해 드려요.
+        </Prompt>
       )}
       {books && books.length > 0 && <BookGrid books={books} />}
     </Section>

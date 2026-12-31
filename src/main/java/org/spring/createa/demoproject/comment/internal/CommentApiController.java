@@ -41,7 +41,7 @@ public class CommentApiController {
 
   @GetMapping
   List<CommentView> list(@RequestParam @Isbn13 String isbn13, @CurrentUser UserSummary user) {
-    return commentService.findCommentsByIsbn13(isbn13, user.id());
+    return commentService.findCommentsByIsbn13(isbn13, user == null ? null : user.id());
   }
 
   @PostMapping

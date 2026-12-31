@@ -15,8 +15,10 @@ const books = Array.from({ length: 12 }, (_, i) => ({
 
 let recommended: Book[]
 let popularFails: boolean
+let loggedIn: boolean
 
 function fakeServer(url: string): Response {
+  if (url === '/api/me' && !loggedIn) return new Response(null, { status: 204 })
   if (url === '/api/me') return Response.json({ id: 1, name: '독자' })
   if (url === '/api/recommendations') return Response.json(recommended)
   if (url === '/api/books/popular?category=TOTAL') {
@@ -38,6 +40,7 @@ function renderPage() {
 beforeEach(() => {
   recommended = [{ ...books[0], isbn13: '9790000000001', title: '추천 책' }]
   popularFails = false
+  loggedIn = true
   vi.stubGlobal('fetch', async (url: string) => fakeServer(url))
 })
 
@@ -64,7 +67,20 @@ test('사용자의 이름과 함께 추천 도서를 보여준다', async () => 
   renderPage()
 
   expect(await screen.findByText(/독자님, 이런 책은 어떠세요/)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /추천 책/ })).toHaveAttribute('href', '/books/9790000000001')
+  expect(await screen.findByRole('link', { name: /추천 책/ })).toHaveAttribute('href', '/books/9790000000001')
+})
+
+test('로그인하지 않았으면 추천 도서를 요청하지 않고 로그인을 안내한다', async () => {
+  loggedIn = false
+  const fetchMock = vi.fn(async (url: string) => fakeServer(url))
+  vi.stubGlobal('fetch', fetchMock)
+  renderPage()
+
+  expect(await screen.findByText(/로그인하면 조회한 책을 바탕으로/)).toBeInTheDocument()
+  expect(await screen.findByRole('list', { name: '도서 랭킹' })).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: '로그인' })).toHaveLength(2)
+  expect(screen.queryByRole('button', { name: '로그아웃' })).not.toBeInTheDocument()
+  expect(fetchMock).not.toHaveBeenCalledWith('/api/recommendations', expect.anything())
 })
 
 test('추천 도서가 많으면 12권만 보여주고 버튼으로 모두 펼친다', async () => {
