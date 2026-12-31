@@ -115,8 +115,8 @@ public class UserBindingTest {
   }
 
   @Test
-  void home() {
-    mvc.get().uri("/").param("id", "777").param("role", "ADMIN")
+  void recommendations() {
+    mvc.get().uri("/api/recommendations").param("id", "777").param("role", "ADMIN")
         .with(user(principal)).exchange();
 
     verify(viewHistoryService).findRecentIsbns(USER_ID);

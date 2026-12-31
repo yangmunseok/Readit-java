@@ -11,12 +11,11 @@ export function ScoreSummary({ isbn13 }: { isbn13: string }) {
   const score = Number(average.toFixed(1))
 
   return (
-    <p className="mt-5 flex items-center gap-2">
-      <StarIcon filled className="size-6" />
-      <span className="text-lg font-bold"><span className="sr-only">평균 별점 </span>
-        {score}
-      </span>
-      <span className="text-muted-foreground">리뷰 {comments.length}개</span>
+    <p className="mt-3 flex items-center gap-1 text-sm">
+      <StarIcon filled className="size-4" />
+      <span className="sr-only">평균 별점</span>
+      <span className="font-bold text-star">{score}</span>
+      <span className="ml-1 text-muted-foreground">리뷰 {comments.length}개</span>
     </p>
   )
 }

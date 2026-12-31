@@ -59,7 +59,7 @@ loads: export it or use the IDE run configuration.
 - `book`: search, ranking, recommendations and libraries. Depends on no other module.
 - `comment`: reviews and likes. Depends on `user` only.
 - `history`: which books each user viewed; the latest 10 feed the recommendations. Depends on no other module.
-- `web`: pages and endpoints that combine modules (home, book detail API). No module may depend on it.
+- `web`: endpoints that combine modules (book detail, recommendations) and the addresses of the React pages. No module may depend on it.
 
 `ModularityTest` enforces these rules with Spring Modulith. Each module declares the modules it may use in its
 `package-info.java` (`allowedDependencies`); a new module needs one too.
@@ -126,5 +126,5 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - `components/ui/` holds shadcn/ui components (`npx shadcn@latest add <name>`). Colours, radius and fonts are set in
   `index.css`.
 
-**Thymeleaf views:** home, search, popular books, login, signup and the error pages. CSRF is enabled; `logout.js` reads the
+**Thymeleaf views:** search, popular books, login, signup and the error pages. CSRF is enabled; `logout.js` reads the
 token from `<meta name="csrf-*">` tags.

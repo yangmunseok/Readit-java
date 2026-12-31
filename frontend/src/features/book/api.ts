@@ -30,6 +30,23 @@ export function useBook(isbn13: string) {
   })
 }
 
+/** 대출이 많은 순서로 100권. 순위는 하루에 한 번 바뀐다. */
+export function usePopularBooks() {
+  return useQuery({
+    queryKey: ['books', 'popular'],
+    queryFn: () => api.get<Book[]>('/api/books/popular'),
+    staleTime: Infinity,
+  })
+}
+
+/** 책을 조회할 때마다 달라지므로 화면을 열 때마다 다시 불러온다. */
+export function useRecommendedBooks() {
+  return useQuery({
+    queryKey: ['recommendations'],
+    queryFn: () => api.get<Book[]>('/api/recommendations'),
+  })
+}
+
 /** 시·군·구를 고르기 전에는 요청하지 않는다. */
 export function useLibraries(isbn13: string, region: string, district: string) {
   return useQuery({

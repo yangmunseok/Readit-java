@@ -41,7 +41,7 @@ public class ControllerRoutingTest {
 
   @ParameterizedTest
   @CsvSource({
-      "/, home",
+      "/, reactApp",
       "/books/9788936434267, reactApp",
       "/books/popular, getPopularBooks",
       "/books?query=almond, searchBook",
