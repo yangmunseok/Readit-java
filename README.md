@@ -45,11 +45,9 @@ https://github.com/user-attachments/assets/c61ef9a4-43ab-48d8-ab61-72433dc1cab0
 
 ### Frontend
 
-- **Thymeleaf** (Template Engine)
-- **Tailwind CSS v4**
-- **JavaScript** (ES6+)
-- **TomSelect** (Custom Selection UI)
-- **Font Awesome** (Icons)
+- **React 19**, **TypeScript**, **Vite**
+- **Tailwind CSS v4**, **shadcn/ui**
+- **TanStack Query**, **React Router**
 
 ## 📂 프로젝트 구조
 
@@ -59,5 +57,5 @@ https://github.com/user-attachments/assets/c61ef9a4-43ab-48d8-ab61-72433dc1cab0
 - `src/main/java/.../history`: 도서 조회 기록 (맞춤 추천에 사용)
 - `src/main/java/.../web`: 여러 모듈을 합치는 화면 (홈, 도서 상세)
 - 각 모듈의 `internal` 패키지는 다른 모듈에서 사용하지 않음
-- `src/main/resources/templates`: Thymeleaf 템플릿 파일
-- `src/main/resources/static`: 정적 자원 (CSS, JS, Fonts)
+- `frontend`: React 화면
+- `src/main/resources/static`: 글꼴과 빌드한 React 파일 (`app/`, git에는 없음)

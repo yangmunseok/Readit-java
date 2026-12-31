@@ -1,5 +1,6 @@
 package org.spring.createa.demoproject.user.internal;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -52,12 +53,12 @@ public class SecurityConfig {
             .accessDeniedHandler(new RequestMatcherDelegatingAccessDeniedHandler(deniedHandlers,
                 new AccessDeniedHandlerImpl())))
         .authorizeHttpRequests(
-            auth -> auth.requestMatchers("/ping", "/login", "/signup",
+            // 오류 응답까지 막으면 로그인하지 않은 요청의 오류가 로그인 화면으로 바뀐다.
+            auth -> auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/ping", "/login", "/signup",
                     "/api/csrf", "/api/signup",
                     "/oauth2",
                     "/app/**",
-                    "/app.css",
-                    "/images/**",
                     "/fonts/**").permitAll()
                 .anyRequest()
                 .authenticated())
