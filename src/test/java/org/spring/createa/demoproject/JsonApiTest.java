@@ -81,7 +81,7 @@ public class JsonApiTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"/api/me", "/api/csrf", "/api/books?query=a", "/api/books/popular",
+  @ValueSource(strings = {"/api/me", "/api/books?query=a", "/api/books/popular",
       "/api/books/categories", "/api/books/1", "/api/recommendations", "/api/comments?isbn13=1"})
   @DisplayName("로그인하지 않으면 로그인 화면 대신 401을 돌려준다")
   void unauthorized(String uri) {

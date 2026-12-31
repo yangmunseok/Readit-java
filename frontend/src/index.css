@@ -23,6 +23,7 @@
 :root {
   /* Readit이 따로 쓰는 색 */
   --star: #e0382d;
+  --kakao: #fee500;
 
   /* shadcn/ui가 쓰는 이름 */
   --background: #ffffff;
@@ -50,6 +51,7 @@
   --font-sans: 'Pretendard', sans-serif;
 
   --color-star: var(--star);
+  --color-kakao: var(--kakao);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

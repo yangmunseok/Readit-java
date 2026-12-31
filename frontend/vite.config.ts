@@ -19,10 +19,8 @@ export default defineConfig(({ command }) => ({
     proxy: Object.fromEntries(
       [
         '/api',
-        '/login',
+        '/login/oauth2',
         '/logout',
-        '/signup',
-        '/register',
         '/oauth2',
         '/images',
         '/fonts',

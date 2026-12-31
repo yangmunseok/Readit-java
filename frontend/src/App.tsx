@@ -4,7 +4,9 @@ import { ApiError } from '@/lib/api'
 import { BookDetailPage } from '@/pages/BookDetailPage'
 import { BookSearchPage } from '@/pages/BookSearchPage'
 import { HomePage } from '@/pages/HomePage'
+import { LoginPage } from '@/pages/LoginPage'
 import { PopularBooksPage } from '@/pages/PopularBooksPage'
+import { SignupPage } from '@/pages/SignupPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,6 +27,8 @@ export function App() {
           <Route path="/books" element={<BookSearchPage />} />
           <Route path="/books/popular" element={<PopularBooksPage />} />
           <Route path="/books/:isbn13" element={<BookDetailPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

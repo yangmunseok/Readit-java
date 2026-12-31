@@ -41,6 +41,22 @@ test('로그인하지 않았으면 로그인 화면으로 이동한다', async (
   vi.unstubAllGlobals()
 })
 
+test('로그인에 실패하면 이동하지 않고 이유를 전달한다', async () => {
+  const { api } = await loadApi()
+  const assign = vi.fn()
+  vi.stubGlobal('window', { location: { assign } })
+  fetchMock
+    .mockResolvedValueOnce(json({ headerName: 'X-CSRF-TOKEN', token: 't1' }))
+    .mockResolvedValueOnce(json({ detail: '비밀번호가 맞지 않습니다.' }, 401))
+  const form = new URLSearchParams({ username: '독자' })
+
+  await expect(api.post('/api/login', form)).rejects.toMatchObject({ message: '비밀번호가 맞지 않습니다.' })
+  expect(assign).not.toHaveBeenCalled()
+  expect(fetchMock.mock.calls[1][1]?.body).toBe(form)
+  expect(fetchMock.mock.calls[1][1]?.headers).not.toHaveProperty('Content-Type')
+  vi.unstubAllGlobals()
+})
+
 test('데이터를 바꾸는 요청에는 CSRF 토큰을 붙이고, 토큰은 한 번만 받는다', async () => {
   const { api } = await loadApi()
   fetchMock

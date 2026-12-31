@@ -7,6 +7,8 @@ import java.util.LinkedHashMap;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.AuthenticationException;
@@ -50,20 +52,38 @@ public class SecurityConfig {
             .accessDeniedHandler(new RequestMatcherDelegatingAccessDeniedHandler(deniedHandlers,
                 new AccessDeniedHandlerImpl())))
         .authorizeHttpRequests(
-            auth -> auth.requestMatchers("/register", "/ping", "/login", "/signup",
+            auth -> auth.requestMatchers("/ping", "/login", "/signup",
+                    "/api/csrf", "/api/signup",
                     "/oauth2",
+                    "/app/**",
                     "/app.css",
                     "/images/**",
                     "/fonts/**").permitAll()
                 .anyRequest()
                 .authenticated())
         .formLogin(
-            form -> form.loginPage("/login").loginProcessingUrl("/login")
-                .defaultSuccessUrl("/", true).failureUrl("/login?error=true"))
+            form -> form.loginPage("/login").loginProcessingUrl("/api/login")
+                .successHandler((request, response, authentication) ->
+                    response.setStatus(HttpStatus.NO_CONTENT.value()))
+                .failureHandler(this::explainLoginFailure))
         .oauth2Login(oauth -> oauth.loginPage("/login").defaultSuccessUrl("/", true)
             .failureHandler(this::redirectToLoginWithCode)
             .userInfoEndpoint(user -> user.oidcUserService(customOidcUserService)))
         .build();
+  }
+
+  /** 이름이나 비밀번호가 틀린 것과 서버 문제를 구분해서 답한다. */
+  private void explainLoginFailure(HttpServletRequest request, HttpServletResponse response,
+      AuthenticationException e) throws IOException {
+    if (!(e instanceof BadCredentialsException)) {
+      response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+      return;
+    }
+    response.setStatus(HttpStatus.UNAUTHORIZED.value());
+    response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+    response.setCharacterEncoding("UTF-8");
+    response.getWriter().write("""
+        {"status": 401, "detail": "사용자 이름이나 비밀번호가 맞지 않습니다."}""");
   }
 
   /** 로그인 화면이 실패한 이유를 안내할 수 있게 오류 코드를 넘긴다. */

@@ -16,11 +16,14 @@ import org.spring.createa.demoproject.user.internal.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -30,6 +33,8 @@ public class RegisterTest {
   @Autowired
   MockMvcTester mvc;
 
+  @Autowired
+  JsonMapper jsonMapper;
   @Autowired
   UserService userService;
   @Autowired
@@ -51,11 +56,8 @@ public class RegisterTest {
     int victimId = userService.register(
         new User("victim@mail.com", "victim", "USER", "local", "victim-pass")).getId();
 
-    mvc.post().uri("/register").with(csrf())
-        .param("id", String.valueOf(victimId))
-        .param("name", "attacker")
-        .param("email", "attacker@mail.com")
-        .param("password", "attacker-pass").exchange();
+    assertThat(signup(new MockHttpSession(), Map.of("id", victimId, "name", "attacker",
+        "email", "attacker@mail.com", "password", "attacker-pass"))).hasStatus(204);
 
     User victim = userRepository.findById(victimId).orElseThrow();
     assertThat(victim.getName()).isEqualTo("victim");
@@ -70,12 +72,8 @@ public class RegisterTest {
   @Test
   @DisplayName("role, provider 등은 요청으로 정할 수 없다")
   void ignoresServerManagedFields() {
-    mvc.post().uri("/register").with(csrf())
-        .param("name", "name")
-        .param("email", "tester@mail.com")
-        .param("password", "pass")
-        .param("role", "ADMIN")
-        .param("provider", "google").exchange();
+    assertThat(signup(new MockHttpSession(), Map.of("name", "name", "email", "tester@mail.com",
+        "password", "pass", "role", "ADMIN", "provider", "google"))).hasStatus(204);
 
     User saved = userRepository.findUserByName("name");
     assertThat(saved.getRole()).isEqualTo("USER");
@@ -88,10 +86,8 @@ public class RegisterTest {
     MockHttpSession oldSession = new MockHttpSession();
     String oldId = oldSession.getId();
 
-    var result = mvc.post().uri("/register").with(csrf()).session(oldSession)
-        .param("name", "name")
-        .param("email", "tester@mail.com")
-        .param("password", "pass").exchange();
+    var result = signup(oldSession,
+        Map.of("name", "name", "email", "tester@mail.com", "password", "pass"));
 
     var newSession = result.getRequest().getSession(false);
     assertThat(newSession).isNotNull();
@@ -108,31 +104,38 @@ public class RegisterTest {
       "name, not-an-email, pass, 이메일 형식이 올바르지 않습니다.",
       "name, tester@mail.com, '', 비밀번호를 입력해 주세요.",
       "name, tester@mail.com, 가나다라마바사아자차카타파하가나다라마바사아자차카, 비밀번호가 너무 깁니다."})
-  @DisplayName("잘못된 값이면 가입하지 않고 안내 문구를 보여준다")
+  @DisplayName("잘못된 값이면 가입하지 않고 안내 문구로 답한다")
   void rejectsInvalidInput(String name, String email, String password, String message) {
-    var result = mvc.post().uri("/register").with(csrf())
-        .param("name", name).param("email", email).param("password", password).exchange();
-
-    assertThat(result).redirectedUrl().isEqualTo("/signup");
-    assertThat(result.getMvcResult().getFlashMap().get("message")).isEqualTo(message);
+    assertThat(signup(new MockHttpSession(),
+        Map.of("name", name, "email", email, "password", password)))
+        .hasStatus(400).bodyJson().extractingPath("$.detail").isEqualTo(message);
     assertThat(userRepository.count()).isZero();
   }
 
   @Test
-  @DisplayName("중복 가입이면 입력값과 안내 문구를 가지고 가입 화면으로 돌아간다")
-  void duplicateKeepsFormValues() {
+  @DisplayName("빠진 값이 있어도 안내 문구로 답한다")
+  void rejectsMissingField() {
+    assertThat(signup(new MockHttpSession(), Map.of("name", "name", "email", "tester@mail.com")))
+        .hasStatus(400).bodyJson().extractingPath("$.detail").isEqualTo("비밀번호를 입력해 주세요.");
+  }
+
+  @ParameterizedTest
+  @CsvSource({"newname, tester@mail.com, 이미 가입된 이메일입니다.",
+      "tester, new@mail.com, 이미 사용된 유저네임입니다."})
+  @DisplayName("중복 가입이면 이유를 알려주고, 세션은 그대로 둔다")
+  void rejectsDuplicate(String name, String email, String message) {
     userService.register(new User("tester@mail.com", "tester", "USER", "local", "pass"));
+    MockHttpSession session = new MockHttpSession();
 
-    var result = mvc.post().uri("/register").with(csrf())
-        .param("name", "newname")
-        .param("email", "tester@mail.com")
-        .param("password", "pass").exchange();
+    assertThat(signup(session, Map.of("name", name, "email", email, "password", "pass")))
+        .hasStatus(409).bodyJson().extractingPath("$.detail").isEqualTo(message);
+    assertThat(session.isInvalid()).isFalse();
+    assertThat(userRepository.count()).isEqualTo(1);
+  }
 
-    assertThat(result).redirectedUrl().isEqualTo("/signup");
-    Map<String, Object> flash = result.getMvcResult().getFlashMap();
-    assertThat(flash)
-        .containsEntry("message", "이미 가입된 이메일입니다.")
-        .containsEntry("name", "newname")
-        .containsEntry("email", "tester@mail.com");
+  private MvcTestResult signup(MockHttpSession session, Map<String, Object> body) {
+    return mvc.post().uri("/api/signup").with(csrf()).session(session)
+        .contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(body))
+        .exchange();
   }
 }
