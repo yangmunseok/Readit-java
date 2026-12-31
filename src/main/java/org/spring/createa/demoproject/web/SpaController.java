@@ -7,7 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class SpaController {
 
-  @GetMapping({"/", "/books", "/books/popular", "/books/{isbn13}"})
+  @GetMapping({"/", "/books", "/books/popular", "/books/{isbn13}", "/login",
+      "/signup"})
   String reactApp() {
     return "forward:/app/index.html";
   }

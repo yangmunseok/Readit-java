@@ -43,7 +43,8 @@ public class ControllerRoutingTest {
       "/books/9788936434267, reactApp",
       "/books/popular, reactApp",
       "/books?query=almond, reactApp",
-      "/login, login"})
+      "/login, reactApp",
+      "/signup, reactApp"})
   @DisplayName("각 주소가 맞는 컨트롤러로 연결되어 화면이 나오고, 호출 로그가 남는다")
   void rendersAndLogs(String uri, String method, CapturedOutput output) {
     BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",

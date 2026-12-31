@@ -91,6 +91,8 @@ Its `bookname` joins title, subtitle and English title with library punctuation;
 fails is logged and loaded again on first use. Search results are not cached.
 
 **Authentication:** form login and OIDC (Google, Kakao) both produce a `UserPrincipal` wrapping the `User` entity.
+The form login filter handles `POST /api/login` (form-encoded, not JSON): 204, or 401 with a `ProblemDetail`. A failed OIDC
+login redirects to `/login?error=<code>`; `LoginPage` turns the code into a message.
 `CustomOidcUserService` registers OIDC users on first login. They are found by email and provider, so a login without an
 email is refused; a missing or taken name gets a number added (Kakao is not asked for the nickname).
 Everything requires login except the paths listed in `SecurityConfig`; `/js/**` is not listed, so scripts on public pages
@@ -104,13 +106,14 @@ kept in the session; `UserBindingTest` covers this, so extend it when adding han
   `liked` and `mine` depend on the viewer.
 - `history` stores one `viewed_books` row per user and book, also by plain user id.
 
-`/register` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
+`POST /api/signup` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
 and overwrite that account.
 
 **JSON API (`/api/**`):** used by the React front end; the Thymeleaf pages still work alongside it. Each module
 serves its own `*ApiController`, and endpoints that combine modules live in `web`.
 
-- Without a login it answers 401 instead of redirecting. Writes need the token from `GET /api/csrf` in the header it names.
+- Without a login it answers 401 with no body instead of redirecting; `api.ts` goes to `/login` only for those. `/api/csrf`,
+  `/api/signup` and `/api/login` are public. Writes need the token from `GET /api/csrf` in the header it names.
 - Errors are `ProblemDetail` JSON, whose `detail` is a Korean message for the user where the app sets one
   (`ApiExceptionHandler`, which applies only to `@RestController`).
 - Take ISBNs as `@Isbn13 String`, which rejects anything but 13 digits before an external API is called.
@@ -126,5 +129,5 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - `components/ui/` holds shadcn/ui components (`npx shadcn@latest add <name>`). Colours, radius and fonts are set in
   `index.css`.
 
-**Thymeleaf views:** login, signup and the error pages. CSRF is enabled; `logout.js` reads the
+**Thymeleaf views:** the error pages. CSRF is enabled; `logout.js` reads the
 token from `<meta name="csrf-*">` tags.

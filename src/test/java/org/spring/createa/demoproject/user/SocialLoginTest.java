@@ -10,8 +10,6 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.spring.createa.demoproject.comment.CommentService;
 import org.spring.createa.demoproject.comment.CommentView;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
@@ -125,18 +123,6 @@ class SocialLoginTest {
     userRepository.save(new User(null, "다른 사람", "USER", "kakao", null));
 
     assertLoginError(null, "email_required");
-  }
-
-  @ParameterizedTest
-  @CsvSource({"email_in_use,이미 가입된 이메일입니다", "email_required,이메일 제공에 동의해",
-      "true,로그인에 실패했습니다"})
-  @DisplayName("로그인 화면은 실패한 이유를 안내한다")
-  void loginPageExplainsError(String error, String message) {
-    var page = mvc.get().uri("/login").param("error", error).exchange();
-
-    assertThat(page).hasStatusOk().model().extractingByKey("errorMessage").asString()
-        .contains(message);
-    assertThat(page).bodyText().contains("alert(\"");
   }
 
   @Test

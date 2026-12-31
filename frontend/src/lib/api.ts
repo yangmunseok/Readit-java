@@ -28,14 +28,16 @@ function isJson(response: Response) {
 
 async function send(method: string, path: string, body: unknown) {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) {
+  // 폼 형식(URLSearchParams)은 브라우저가 Content-Type을 정한다.
+  const isForm = body instanceof URLSearchParams
+  if (body !== undefined && !isForm) {
     headers['Content-Type'] = 'application/json'
   }
   if (method !== 'GET') {
     const { headerName, token } = await getCsrf()
     headers[headerName] = token
   }
-  return fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+  return fetch(path, { method, headers, body: isForm ? body : JSON.stringify(body) })
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -46,7 +48,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     csrf = undefined
     response = await send(method, path, body)
   }
-  if (response.status === 401) {
+  // 본문 없는 401은 로그인하지 않은 경우다. 로그인에 실패한 401에는 이유가 들어 있다.
+  if (response.status === 401 && !isJson(response)) {
     window.location.assign('/login')
   }
   if (!response.ok) {
