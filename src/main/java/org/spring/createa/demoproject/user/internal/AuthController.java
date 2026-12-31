@@ -3,8 +3,13 @@ package org.spring.createa.demoproject.user.internal;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,8 +38,13 @@ public class AuthController {
   }
 
   @PostMapping("/register")
-  public String register(@ModelAttribute RegisterRequestBody body, HttpServletRequest request,
-      RedirectAttributes redirectAttributes) {
+  public String register(@Valid @ModelAttribute RegisterRequestBody body,
+      BindingResult result, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+    if (result.hasErrors()) {
+      return backToSignup(result.getAllErrors().stream()
+          .map(DefaultMessageSourceResolvable::getDefaultMessage)
+          .collect(Collectors.joining(" ")), body, redirectAttributes);
+    }
     try {
       userService.register(
           new User(body.email(), body.name(), "USER", "local", body.password()));
@@ -46,14 +56,7 @@ public class AuthController {
       }
       request.login(body.name(), body.password());
     } catch (DuplicateUserException e) {
-      //회원가입 실패시 회원가입 실패한 이유가 화면에 출력되게 한다.
-      redirectAttributes.addFlashAttribute("message", e.getMessage());
-
-      //회원가입이 실패했을 때 실패한 유저네임과 이메일을 화원가입창에 유지시킨다.
-      redirectAttributes.addFlashAttribute("name", body.name());
-      redirectAttributes.addFlashAttribute("email", body.email());
-
-      return "redirect:/signup";
+      return backToSignup(e.getMessage(), body, redirectAttributes);
     } catch (ServletException e) {
       log.error(e.getMessage(), e);
     }
@@ -62,7 +65,15 @@ public class AuthController {
 
 
   @GetMapping("/login")
-  public String login() {
+  public String login(@RequestParam(required = false) String error, Model model) {
+    if (error != null) {
+      model.addAttribute("errorMessage", switch (error) {
+        case CustomOidcUserService.EMAIL_IN_USE ->
+            "이미 가입된 이메일입니다. 처음 가입한 방법으로 로그인해 주세요.";
+        case CustomOidcUserService.EMAIL_REQUIRED -> "이메일 제공에 동의해야 로그인할 수 있습니다.";
+        default -> "로그인에 실패했습니다.";
+      });
+    }
     return LOGIN_VIEW;
   }
 
@@ -70,5 +81,14 @@ public class AuthController {
   public String signup(@RequestParam(required = false) String email,
       @RequestParam(required = false) String name) {
     return SIGNUP_VIEW;
+  }
+
+  /** 실패한 이유를 보여주고, 입력한 이름과 이메일은 가입 화면에 남겨 둔다. */
+  private String backToSignup(String message, RegisterRequestBody body,
+      RedirectAttributes redirectAttributes) {
+    redirectAttributes.addFlashAttribute("message", message);
+    redirectAttributes.addFlashAttribute("name", body.name());
+    redirectAttributes.addFlashAttribute("email", body.email());
+    return "redirect:/signup";
   }
 }

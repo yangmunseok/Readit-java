@@ -38,7 +38,8 @@ loads: export it or use the IDE run configuration.
 - Dummy values are enough for most tests. `ReaditTests` calls the live Kakao and Data4Library APIs, so it needs real
   keys.
 - `KAKAO_OAUTH_CLIENT_ID` is also used as the Kakao book search API key.
-- Startup needs network access, because the Kakao OIDC `issuer-uri` is resolved then.
+- Starting the app needs network access, because the Kakao OIDC `issuer-uri` is resolved then. The test properties list the
+  Kakao endpoints instead, so tests (except `ReaditTests`) run offline; do not add an `issuer-uri` there.
 
 ### Profiles
 
@@ -86,12 +87,14 @@ Its `bookname` joins title, subtitle and English title with library punctuation;
 (`CatalogTitle`), never `bookname`. Likewise show `author()` (`CatalogAuthors`), never `authors`.
 
 **Ranking cache:** `getTop100LoanedBooks` reads the Caffeine `LoadingCache<Category, List<BookDTO>>` bean in
-`CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup, so a
-ranking API failure can stop the app from booting. Search results are not cached.
+`CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup; one that
+fails is logged and loaded again on first use. Search results are not cached.
 
 **Authentication:** form login and OIDC (Google, Kakao) both produce a `UserPrincipal` wrapping the `User` entity.
-`CustomOidcUserService` registers OIDC users on first login. Everything requires login except the paths listed in
-`SecurityConfig`; `/js/**` is not listed, so scripts on public pages need to be inline or added there.
+`CustomOidcUserService` registers OIDC users on first login. They are found by email and provider, so a login without an
+email is refused; a missing or taken name gets a number added (Kakao is not asked for the nickname).
+Everything requires login except the paths listed in `SecurityConfig`; `/js/**` is not listed, so scripts on public pages
+need to be inline or added there.
 
 **The logged-in user:** the `User` entity (password hash, email) stays inside `user.internal`. Controllers take
 `@CurrentUser UserSummary user`, which holds only `id` and `name`. Do not bind request data to an entity or to anything

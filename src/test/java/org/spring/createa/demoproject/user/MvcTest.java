@@ -35,12 +35,12 @@ public class MvcTest {
         .with(csrf())
         .param("name", "name")
         .param("password", "pass")
-        .param("email", "email")
+        .param("email", "tester@mail.com")
         .param("role", "ADMIN").exchange();
 
     verify(userService).register(argThat(user ->
         user.getName().equals("name") && user.getPassword().equals("pass")
-            && user.getEmail().equals("email")
+            && user.getEmail().equals("tester@mail.com")
             && user.getRole().equals("USER")
     ));
   }

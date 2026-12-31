@@ -22,24 +22,20 @@ public record PopularBookResponse(
 
   // Book + 확장 정보
   public record RankedBook(
-      int no,
       int ranking,
       String bookname,
       String authors,
       String publisher,
       String publication_year,
       String isbn13,
-      String addition_symbol,
       String vol,
-      String class_no,
-      String class_nm,
       String bookImageURL,
       String bookDtlUrl
   ) {
 
     public BookDTO toBook() {
-      return new BookDTO(no, bookname, authors, publisher, null, publication_year, isbn13,
-          addition_symbol, vol, class_no, class_nm, null, bookImageURL, ranking);
+      return new BookDTO(bookname, authors, publisher, publication_year, isbn13, vol, null,
+          bookImageURL, ranking);
     }
   }
 }

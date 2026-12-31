@@ -295,7 +295,7 @@
 </div>
 
 </body>
-<script th:if="${param.error}">
-  alert("로그인에 실패했습니다.");
+<script th:if="${errorMessage}" th:inline="javascript">
+  alert([[${errorMessage}]]);
 </script>
 </html>

@@ -36,7 +36,12 @@ public class CacheConfig {
     return args -> {
       log.info("init book");
       for (Category category : Category.values()) {
-        externalBookService.getTop100LoanedBooks(category);
+        // 못 불러온 분류는 처음 조회할 때 다시 불러온다.
+        try {
+          externalBookService.getTop100LoanedBooks(category);
+        } catch (RuntimeException e) {
+          log.warn("{} 랭킹을 불러오지 못했습니다: {}", category, e.getClass().getSimpleName());
+        }
       }
     };
   }

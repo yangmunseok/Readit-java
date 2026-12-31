@@ -16,8 +16,10 @@ public class UserQueryService {
     this.userRepository = userRepository;
   }
 
+  /** 이름이 없는 회원은 결과에 넣지 않는다. */
   public Map<Integer, String> findNamesByIds(Collection<Integer> ids) {
     return userRepository.findAllById(ids).stream()
+        .filter(user -> user.getName() != null)
         .collect(Collectors.toMap(User::getId, User::getName));
   }
 }

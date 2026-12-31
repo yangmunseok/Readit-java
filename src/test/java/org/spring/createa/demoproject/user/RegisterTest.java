@@ -7,6 +7,8 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
@@ -55,7 +57,7 @@ public class RegisterTest {
         .param("email", "attacker@mail.com")
         .param("password", "attacker-pass").exchange();
 
-    User victim = userRepository.findUserById(victimId);
+    User victim = userRepository.findById(victimId).orElseThrow();
     assertThat(victim.getName()).isEqualTo("victim");
     assertThat(victim.getEmail()).isEqualTo("victim@mail.com");
     assertThat(passwordEncoder.matches("victim-pass", victim.getPassword())).isTrue();
@@ -97,6 +99,23 @@ public class RegisterTest {
         HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY)).isNotNull();
     assertThat(newSession.getId()).isNotEqualTo(oldId);
     assertThat(oldSession.isInvalid()).isTrue();
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+      "'  ', tester@mail.com, pass, 이름을 입력해 주세요.",
+      "name, '', pass, 이메일을 입력해 주세요.",
+      "name, not-an-email, pass, 이메일 형식이 올바르지 않습니다.",
+      "name, tester@mail.com, '', 비밀번호를 입력해 주세요.",
+      "name, tester@mail.com, 가나다라마바사아자차카타파하가나다라마바사아자차카, 비밀번호가 너무 깁니다."})
+  @DisplayName("잘못된 값이면 가입하지 않고 안내 문구를 보여준다")
+  void rejectsInvalidInput(String name, String email, String password, String message) {
+    var result = mvc.post().uri("/register").with(csrf())
+        .param("name", name).param("email", email).param("password", password).exchange();
+
+    assertThat(result).redirectedUrl().isEqualTo("/signup");
+    assertThat(result.getMvcResult().getFlashMap().get("message")).isEqualTo(message);
+    assertThat(userRepository.count()).isZero();
   }
 
   @Test

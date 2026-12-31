@@ -14,8 +14,8 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import lombok.Data;
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.data.annotation.CreatedDate;
 
 @Entity
 @Data
@@ -30,7 +30,7 @@ public class Comment {
   int likes;
   int score;
 
-  @CreatedDate
+  @CreationTimestamp
   Date createdAt;
 
   @UpdateTimestamp
