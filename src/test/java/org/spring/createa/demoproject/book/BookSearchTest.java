@@ -8,10 +8,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import jakarta.servlet.RequestDispatcher;
-import java.net.URI;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,7 +28,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import org.springframework.web.util.HtmlUtils;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
@@ -54,17 +51,14 @@ public class BookSearchTest {
       .user(new User("tester@mail.com", "tester", "USER", "local", "pass")).name("tester").build();
 
   @Test
-  @DisplayName("검색 결과의 페이지 번호를 누르면 같은 검색어로 다음 결과가 나온다")
-  void pageLinksKeepQuery() throws Exception {
+  @DisplayName("요청한 페이지를 카카오에서 찾아 13자리 ISBN과 페이지 수를 돌려준다")
+  void searchApi() {
     kakaoReturns(45);
 
-    String html = search("아몬드");
-    var matcher = Pattern.compile("href=\"(/books\\?[^\"]*pageNo=3[^\"]*)\"").matcher(html);
-    assertThat(matcher.find()).isTrue();
-
-    var nextPage = mvc.get().uri(URI.create(HtmlUtils.htmlUnescape(matcher.group(1))))
-        .with(user(principal)).exchange();
-    assertThat(nextPage).hasStatusOk();
+    var result = assertThat(mvc.get().uri("/api/books").param("query", "아몬드").param("page", "3")
+        .with(user(principal))).hasStatusOk().bodyJson();
+    result.extractingPath("$.books[0].isbn13").isEqualTo("9788936434267");
+    result.extractingPath("$.totalPages").isEqualTo(3);
     verify(kakaoBookSearchApi).searchBook(eq("아몬드"), eq(3), eq(20), any());
   }
 
@@ -96,12 +90,6 @@ public class BookSearchTest {
         .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, status).with(user(principal)))
         .hasStatus(status)
         .bodyText().contains("name=\"query\"").doesNotContain("name=\"keyword\"");
-  }
-
-  private String search(String query) throws Exception {
-    var result = mvc.get().uri("/books").param("query", query).with(user(principal)).exchange();
-    assertThat(result).hasStatusOk();
-    return result.getResponse().getContentAsString();
   }
 
   private void kakaoReturns(int pageableCount) {

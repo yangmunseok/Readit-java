@@ -126,5 +126,5 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - `components/ui/` holds shadcn/ui components (`npx shadcn@latest add <name>`). Colours, radius and fonts are set in
   `index.css`.
 
-**Thymeleaf views:** search, popular books, login, signup and the error pages. CSRF is enabled; `logout.js` reads the
+**Thymeleaf views:** popular books, login, signup and the error pages. CSRF is enabled; `logout.js` reads the
 token from `<meta name="csrf-*">` tags.

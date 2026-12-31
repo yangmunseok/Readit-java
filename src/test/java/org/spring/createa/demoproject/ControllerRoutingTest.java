@@ -6,13 +6,11 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import java.util.Collections;
-import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.spring.createa.demoproject.book.BookDTO;
-import org.spring.createa.demoproject.book.BookSearchResult;
 import org.spring.createa.demoproject.book.ExternalBookService;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
@@ -44,15 +42,13 @@ public class ControllerRoutingTest {
       "/, reactApp",
       "/books/9788936434267, reactApp",
       "/books/popular, getPopularBooks",
-      "/books?query=almond, searchBook",
+      "/books?query=almond, reactApp",
       "/login, login"})
   @DisplayName("각 주소가 맞는 컨트롤러로 연결되어 화면이 나오고, 호출 로그가 남는다")
   void rendersAndLogs(String uri, String method, CapturedOutput output) {
     BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
         "https://example.com/book.jpg", 1);
     when(externalBookService.getTop100LoanedBooks(any())).thenReturn(Collections.nCopies(6, book));
-    when(externalBookService.searchBooks(any(), any(), any()))
-        .thenReturn(new BookSearchResult(List.of(book), 1));
     UserPrincipal principal = UserPrincipal.builder()
         .user(new User("tester@mail.com", "tester", "USER", "local", "pass")).name("tester").build();
 
