@@ -4,18 +4,18 @@ import { cn } from '@/lib/utils'
 import { Slot } from 'radix-ui'
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/85',
-        outline: 'border-input bg-background hover:border-primary hover:text-primary',
+        outline: 'border-input bg-background hover:bg-muted',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         destructive: 'bg-destructive text-white hover:bg-destructive/85',
       },
       size: {
-        default: 'h-12 px-6',
-        sm: 'h-9 px-4 text-sm',
+        default: 'h-12 px-5',
+        sm: 'h-9 px-3 text-sm',
         icon: 'size-11',
       },
     },

@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource/jua';
 
 /* 디자인 기준은 DESIGN.md에 있다. 색과 글꼴은 여기서만 바꾼다. */
 
@@ -22,54 +21,35 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* 팔레트 */
-  --ink: #2d2b26;
-  --leaf: #78b84a;
-  --leaf-deep: #38761d;
-  --sky: #b5e5f2;
-  --cream: #fffdf3;
-  --olive: #a39b68;
-  --tangerine: #f28a2e;
-  --lemon: #f7e06a;
-  --teal: #3f9c93;
-  --coral: #ee6650;
+  /* Readit이 따로 쓰는 색 */
+  --star: #e0382d;
 
   /* shadcn/ui가 쓰는 이름 */
   --background: #ffffff;
-  --foreground: var(--ink);
+  --foreground: #1a1a1a;
   --card: #ffffff;
-  --card-foreground: var(--ink);
+  --card-foreground: var(--foreground);
   --popover: #ffffff;
-  --popover-foreground: var(--ink);
-  --primary: var(--leaf-deep);
+  --popover-foreground: var(--foreground);
+  --primary: #12694a;
   --primary-foreground: #ffffff;
-  --secondary: #eef6e6;
-  --secondary-foreground: var(--ink);
-  --muted: #f5f6f1;
-  --muted-foreground: #66645c;
-  --accent: #eef6e6;
-  --accent-foreground: var(--leaf-deep);
-  --destructive: #c23b26;
-  --border: #dedfd8;
-  --input: #a9b59c;
-  --ring: var(--leaf-deep);
-  --radius: 1rem;
+  --secondary: #f5f5f5;
+  --secondary-foreground: var(--foreground);
+  --muted: #f5f5f5;
+  --muted-foreground: #6b6b6b;
+  --accent: #f5f5f5;
+  --accent-foreground: var(--foreground);
+  --destructive: #c62828;
+  --border: #e6e6e6;
+  --input: #d1d1d1;
+  --ring: var(--primary);
+  --radius: 0.5rem;
 }
 
 @theme inline {
   --font-sans: 'Pretendard', sans-serif;
-  --font-heading: 'Jua', 'Pretendard', sans-serif;
 
-  --color-ink: var(--ink);
-  --color-leaf: var(--leaf);
-  --color-leaf-deep: var(--leaf-deep);
-  --color-sky: var(--sky);
-  --color-cream: var(--cream);
-  --color-olive: var(--olive);
-  --color-tangerine: var(--tangerine);
-  --color-lemon: var(--lemon);
-  --color-teal: var(--teal);
-  --color-coral: var(--coral);
+  --color-star: var(--star);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -93,10 +73,9 @@
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-frame: 2.5rem;
 
-  --shadow-sticker: 6px 6px 0 var(--olive);
-  --shadow-header: 0 4px 16px rgb(45 43 38 / 0.07);
+  /* 본문 폭. 양옆 여백 1.25rem을 포함한다. */
+  --container-page: 68rem;
 }
 
 @layer base {
@@ -104,7 +83,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply scroll-pt-28 font-sans font-medium;
+    @apply scroll-pt-24 font-sans font-medium;
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
@@ -114,8 +93,7 @@
   h1,
   h2,
   h3 {
-    /* Jua는 굵기가 하나라서 브라우저가 억지로 굵게 만들지 않게 한다. */
-    @apply font-heading font-normal;
+    @apply font-bold tracking-tight;
   }
   @media (prefers-reduced-motion: no-preference) {
     html {

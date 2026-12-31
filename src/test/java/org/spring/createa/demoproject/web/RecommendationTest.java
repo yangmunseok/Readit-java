@@ -6,7 +6,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
-import java.util.Collections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,7 +28,7 @@ import org.springframework.web.client.RestClientException;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class HomePageTest {
+class RecommendationTest {
 
   private static final String ISBN = "9788936434267";
 
@@ -55,31 +54,31 @@ class HomePageTest {
     BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
         "https://example.com/book.jpg", 1);
     when(externalBookService.findBookByIsbn(ISBN)).thenReturn(book);
-    when(externalBookService.getTop100LoanedBooks(any())).thenReturn(Collections.nCopies(6, book));
   }
 
   @Test
-  @DisplayName("조회한 책은 다시 로그인해도 본인의 홈 화면 추천에 쓰인다")
+  @DisplayName("조회한 책은 다시 로그인해도 본인의 추천에만 쓰인다")
   void viewHistoryFeedsRecommendations() {
     assertThat(mvc.get().uri("/api/books/" + ISBN).with(user(principal(reader)))).hasStatusOk();
 
-    assertThat(home(reader, new MockHttpSession())).hasStatusOk();
+    assertThat(recommendations(reader, new MockHttpSession())).hasStatusOk();
     verify(externalBookService).getRecommendations(ISBN);
 
-    assertThat(home(writer, new MockHttpSession())).hasStatusOk();
+    assertThat(recommendations(writer, new MockHttpSession())).hasStatusOk();
     verify(externalBookService).getRecommendations("");
   }
 
   @Test
-  @DisplayName("추천 API가 실패해도 홈 화면은 열린다")
-  void homeSurvivesRecommendationFailure() {
+  @DisplayName("추천 API가 실패하면 빈 목록을 돌려준다")
+  void emptyWhenRecommendationFails() {
     when(externalBookService.getRecommendations(any())).thenThrow(new RestClientException("down"));
 
-    assertThat(home(reader, new MockHttpSession())).hasStatusOk();
+    assertThat(recommendations(reader, new MockHttpSession())).hasStatusOk()
+        .bodyJson().isStrictlyEqualTo("[]");
   }
 
-  private MvcTestResult home(User viewer, MockHttpSession session) {
-    return mvc.get().uri("/").session(session).with(user(principal(viewer))).exchange();
+  private MvcTestResult recommendations(User viewer, MockHttpSession session) {
+    return mvc.get().uri("/api/recommendations").session(session).with(user(principal(viewer))).exchange();
   }
 
   private UserPrincipal principal(User user) {

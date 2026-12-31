@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { ApiError } from '@/lib/api'
 import { BookDetailPage } from '@/pages/BookDetailPage'
+import { HomePage } from '@/pages/HomePage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,6 +19,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<HomePage />} />
           <Route path="/books/:isbn13" element={<BookDetailPage />} />
         </Routes>
       </BrowserRouter>
