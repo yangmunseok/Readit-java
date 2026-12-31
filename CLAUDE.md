@@ -84,7 +84,7 @@ ranking labels to KDC codes.
 Response records in `book.internal` convert each API's shape to `BookDTO`. Data4Library sends HTML-escaped text (`&lt;`,
 `&middot;`); the client's JSON converter unescapes every string (`HtmlUnescapingDeserializer`), so do not unescape again.
 Its `bookname` joins title, subtitle and English title with library punctuation; show `BookDTO.title()` and `subtitle()`
-(`CatalogTitle`), never `bookname`. Likewise show `author()` (`CatalogAuthors`), never `authors`.
+(`CatalogTitle`), never `bookname`. `title()` also appends the volume number, which tells the books of a series apart. Likewise show `author()` (`CatalogAuthors`), never `authors`.
 
 **Ranking cache:** `getTop100LoanedBooks` reads the Caffeine `LoadingCache<Category, List<BookDTO>>` bean in
 `CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup; one that
@@ -126,5 +126,5 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - `components/ui/` holds shadcn/ui components (`npx shadcn@latest add <name>`). Colours, radius and fonts are set in
   `index.css`.
 
-**Thymeleaf views:** popular books, login, signup and the error pages. CSRF is enabled; `logout.js` reads the
+**Thymeleaf views:** login, signup and the error pages. CSRF is enabled; `logout.js` reads the
 token from `<meta name="csrf-*">` tags.

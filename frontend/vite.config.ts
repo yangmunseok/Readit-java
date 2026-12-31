@@ -18,7 +18,6 @@ export default defineConfig(({ command }) => ({
     // API와 아직 React로 옮기지 않은 화면은 로컬에서 실행 중인 Spring Boot로 보낸다. ^로 시작하면 정규식이다.
     proxy: Object.fromEntries(
       [
-        '^/books/popular',
         '/api',
         '/login',
         '/logout',

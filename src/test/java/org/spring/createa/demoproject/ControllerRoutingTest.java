@@ -41,7 +41,7 @@ public class ControllerRoutingTest {
   @CsvSource({
       "/, reactApp",
       "/books/9788936434267, reactApp",
-      "/books/popular, getPopularBooks",
+      "/books/popular, reactApp",
       "/books?query=almond, reactApp",
       "/login, login"})
   @DisplayName("각 주소가 맞는 컨트롤러로 연결되어 화면이 나오고, 호출 로그가 남는다")

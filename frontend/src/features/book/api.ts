@@ -40,11 +40,23 @@ export function useSearchBooks(query: string, page: number) {
   })
 }
 
-/** 대출이 많은 순서로 100권. 순위는 하루에 한 번 바뀐다. */
-export function usePopularBooks() {
+/** 대출이 많은 순서로 100권. 순위는 하루에 한 번 바뀐다. 분야를 아직 모르면 null을 넘겨 요청을 미룬다. */
+export function usePopularBooks(category: string | null = 'TOTAL') {
   return useQuery({
-    queryKey: ['books', 'popular'],
-    queryFn: () => api.get<Book[]>('/api/books/popular'),
+    queryKey: ['books', 'popular', category],
+    queryFn: category
+      ? () => api.get<Book[]>(`/api/books/popular?${new URLSearchParams({ category })}`)
+      : skipToken,
+    staleTime: Infinity,
+  })
+}
+
+export type Category = { code: string; name: string }
+
+export function useCategories() {
+  return useQuery({
+    queryKey: ['books', 'categories'],
+    queryFn: () => api.get<Category[]>('/api/books/categories'),
     staleTime: Infinity,
   })
 }

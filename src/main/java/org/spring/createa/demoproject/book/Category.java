@@ -1,8 +1,5 @@
 package org.spring.createa.demoproject.book;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
 import lombok.Getter;
 
 public enum Category {
@@ -23,21 +20,8 @@ public enum Category {
   @Getter
   private final String kdc;
 
-  public static List<String> valuesList() {
-    return Arrays.stream(values())
-        .map(category -> category.value)
-        .toList();
-  }
-
   Category(String value, String kdc) {
     this.value = value;
     this.kdc = kdc;
   }
-
-  public static Optional<Category> from(String value) {
-    return Arrays.stream(values())
-        .filter(c -> c.value.equals(value))
-        .findFirst();
-  }
-
 }
