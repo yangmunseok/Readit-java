@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,12 +39,9 @@ class SpaControllerTest {
         .hasForwardedUrl("/app/index.html");
   }
 
-  /** 테스트할 때는 빌드한 파일이 없을 수 있으므로, 로그인 화면으로 보내지 않는지만 본다. */
-  @ParameterizedTest
-  @ValueSource(strings = {"/app/index.html", "/app/assets/index.js"})
+  @Test
   @DisplayName("React 파일은 로그인하지 않아도 받을 수 있다")
-  void servesPublicAssets(String uri) {
-    assertThat(mvc.get().uri(uri).accept(MediaType.TEXT_HTML).exchange().getResponse().getStatus())
-        .isIn(200, 404);
+  void servesPublicAssets() {
+    assertThat(mvc.get().uri("/app/index.html")).hasStatusOk();
   }
 }

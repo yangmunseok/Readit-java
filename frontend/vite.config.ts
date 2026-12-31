@@ -15,17 +15,14 @@ export default defineConfig(({ command }) => ({
     emptyOutDir: true,
   },
   server: {
-    // API와 아직 React로 옮기지 않은 화면은 로컬에서 실행 중인 Spring Boot로 보낸다. ^로 시작하면 정규식이다.
+    // API, 소셜 로그인, 글꼴은 로컬에서 실행 중인 Spring Boot로 보낸다. ^로 시작하면 정규식이다.
     proxy: Object.fromEntries(
       [
         '/api',
         '/login/oauth2',
         '/logout',
         '/oauth2',
-        '/images',
         '/fonts',
-        '/js',
-        '/app.css',
       ].map((path) => [path, backend]),
     ),
   },

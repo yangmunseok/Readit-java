@@ -7,14 +7,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
-import jakarta.servlet.RequestDispatcher;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.spring.createa.demoproject.book.internal.KakaoBookSearchApi;
 import org.spring.createa.demoproject.book.internal.KakaoSearchBookResponse;
 import org.spring.createa.demoproject.book.internal.KakaoSearchBookResponse.Doc;
@@ -24,7 +22,6 @@ import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -80,16 +77,6 @@ public class BookSearchTest {
         """, KakaoSearchBookResponse.class);
 
     assertThat(response.meta().pageableCount()).isEqualTo(45);
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {404, 500})
-  @DisplayName("오류 화면의 검색창은 query로 검색어를 보낸다")
-  void errorPageSearchForm(int status) {
-    assertThat(mvc.get().uri("/error").accept(MediaType.TEXT_HTML)
-        .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, status).with(user(principal)))
-        .hasStatus(status)
-        .bodyText().contains("name=\"query\"").doesNotContain("name=\"keyword\"");
   }
 
   private void kakaoReturns(int pageableCount) {

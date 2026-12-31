@@ -2,8 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Readit is a server-rendered book search, library availability and review site: Spring Boot 4, Java 25, Maven, Thymeleaf,
-Tailwind v4. User-facing messages are in Korean.
+Readit is a book search, library availability and review site: a Spring Boot 4 (Java 25, Maven) JSON API that also serves
+a React front end. User-facing messages are in Korean.
 
 ## Commands
 
@@ -24,10 +24,7 @@ npm test         # one file: npx vitest run src/lib/api.test.ts
 npm run build    # writes to src/main/resources/static/app (git-ignored; Docker builds it itself)
 ```
 
-Tailwind for the Thymeleaf pages: `src/main/resources/static/app.css` is generated but committed. After changing classes in templates, rebuild
-it from `src/main/frontend` with `npm run build` (or `npm run watch`). Maven does not do this.
-
-No linter is configured. CI (`.github/workflows/test.yml`) runs every test except `ReaditTests`; the Docker build skips tests.
+No linter is configured for Java. CI (`.github/workflows/test.yml`) runs every test except `ReaditTests`; the Docker build skips tests.
 
 ### Environment variables
 
@@ -95,8 +92,7 @@ The form login filter handles `POST /api/login` (form-encoded, not JSON): 204, o
 login redirects to `/login?error=<code>`; `LoginPage` turns the code into a message.
 `CustomOidcUserService` registers OIDC users on first login. They are found by email and provider, so a login without an
 email is refused; a missing or taken name gets a number added (Kakao is not asked for the nickname).
-Everything requires login except the paths listed in `SecurityConfig`; `/js/**` is not listed, so scripts on public pages
-need to be inline or added there.
+Everything requires login except the paths listed in `SecurityConfig`.
 
 **The logged-in user:** the `User` entity (password hash, email) stays inside `user.internal`. Controllers take
 `@CurrentUser UserSummary user`, which holds only `id` and `name`. Do not bind request data to an entity or to anything
@@ -109,7 +105,7 @@ kept in the session; `UserBindingTest` covers this, so extend it when adding han
 `POST /api/signup` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
 and overwrite that account.
 
-**JSON API (`/api/**`):** used by the React front end; the Thymeleaf pages still work alongside it. Each module
+**JSON API (`/api/**`):** used by the React front end. Each module
 serves its own `*ApiController`, and endpoints that combine modules live in `web`.
 
 - Without a login it answers 401 with no body instead of redirecting; `api.ts` goes to `/login` only for those. `/api/csrf`,
@@ -119,15 +115,14 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - Take ISBNs as `@Isbn13 String`, which rejects anything but 13 digits before an external API is called.
 - Return `BookResponse`, `CommentView` or `UserSummary`, never an entity or `BookDTO`.
 
-**React front end:** pages move from Thymeleaf one at a time and keep their URLs. To move one, add its route in
-`frontend/src/App.tsx`, forward the same URL in `web.SpaController`, and delete the old controller method and template.
+**React front end:** to add a page, add its route in `frontend/src/App.tsx` and forward the same URL in `web.SpaController`.
 
+- For an error on a browser request, `web.SpaErrorViewResolver` keeps the status and returns the React app with
+  `<meta name="error-status">`, which makes `App` show `ErrorPage`. Tests use the stand-in
+  `src/test/resources/static/app/index.html`, so they do not need a front-end build.
 - `pages/` only composes; API calls and domain components live in `features/<module>/`, named after the backend modules.
 - Call the backend only through `lib/api.ts`. It adds the CSRF token, goes to `/login` on 401, and throws `ApiError`, whose
   `message` can be shown to the user.
 - Read `frontend/DESIGN.md` before creating or restyling a page; every page follows it.
 - `components/ui/` holds shadcn/ui components (`npx shadcn@latest add <name>`). Colours, radius and fonts are set in
   `index.css`.
-
-**Thymeleaf views:** the error pages. CSRF is enabled; `logout.js` reads the
-token from `<meta name="csrf-*">` tags.

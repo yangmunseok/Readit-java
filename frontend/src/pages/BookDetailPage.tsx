@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
+import { Notice } from '@/components/layout/Notice'
 import { Section } from '@/components/layout/Section'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
@@ -77,15 +77,6 @@ export function BookDetailPage() {
         </aside>
       </div>
       <SiteFooter />
-    </>
-  )
-}
-
-function Notice({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <SiteHeader />
-      <main className="flex flex-col items-center gap-5 px-5 py-40 text-center">{children}</main>
     </>
   )
 }

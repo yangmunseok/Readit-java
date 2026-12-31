@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ApiError } from '@/lib/api'
 import { BookDetailPage } from '@/pages/BookDetailPage'
 import { BookSearchPage } from '@/pages/BookSearchPage'
+import { ErrorPage } from '@/pages/ErrorPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { PopularBooksPage } from '@/pages/PopularBooksPage'
@@ -17,20 +19,35 @@ const queryClient = new QueryClient({
   },
 })
 
+/** 서버가 오류로 답했을 때 SpaErrorViewResolver가 넣은 상태 코드. 정상이면 undefined다. */
+function serverErrorStatus() {
+  const content = document.querySelector<HTMLMetaElement>('meta[name="error-status"]')?.content
+  return content === undefined ? undefined : Number(content)
+}
+
 // 화면을 추가하면 Spring의 SpaController에도 같은 주소를 추가한다.
 export function App() {
+  const errorStatus = serverErrorStatus()
+
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/books" element={<BookSearchPage />} />
-          <Route path="/books/popular" element={<PopularBooksPage />} />
-          <Route path="/books/:isbn13" element={<BookDetailPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
-        </Routes>
-      </BrowserRouter>
+      <ErrorBoundary fallback={<ErrorPage status={500} />}>
+        {errorStatus !== undefined ? (
+          <ErrorPage status={errorStatus} />
+        ) : (
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/books" element={<BookSearchPage />} />
+              <Route path="/books/popular" element={<PopularBooksPage />} />
+              <Route path="/books/:isbn13" element={<BookDetailPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              <Route path="*" element={<ErrorPage status={404} />} />
+            </Routes>
+          </BrowserRouter>
+        )}
+      </ErrorBoundary>
     </QueryClientProvider>
   )
 }
