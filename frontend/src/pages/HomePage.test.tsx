@@ -19,7 +19,7 @@ let popularFails: boolean
 function fakeServer(url: string): Response {
   if (url === '/api/me') return Response.json({ id: 1, name: '독자' })
   if (url === '/api/recommendations') return Response.json(recommended)
-  if (url === '/api/books/popular') {
+  if (url === '/api/books/popular?category=TOTAL') {
     return popularFails
       ? Response.json({ detail: '도서 정보를 불러오지 못했습니다.' }, { status: 502 })
       : Response.json(books)

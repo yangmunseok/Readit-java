@@ -22,7 +22,7 @@ class SpaControllerTest {
   MockMvcTester mvc;
 
   @ParameterizedTest
-  @ValueSource(strings = {"/", "/books?query=almond", "/books/9788936434267"})
+  @ValueSource(strings = {"/", "/books?query=almond", "/books/popular", "/books/9788936434267"})
   @DisplayName("React 화면은 로그인해야 볼 수 있다")
   void servesReactAppAfterLogin(String uri) {
     assertThat(mvc.get().uri(uri).with(user("tester")))

@@ -13,6 +13,7 @@ export function BookCover({ book, className }: { book: Book; className?: string 
   }
   return (
     <img
+      loading="lazy"
       src={book.imageUrl}
       alt={`${book.title} 표지`}
       onError={() => setMissing(true)}
