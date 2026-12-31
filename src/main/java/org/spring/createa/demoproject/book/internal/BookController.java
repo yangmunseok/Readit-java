@@ -1,9 +1,7 @@
 package org.spring.createa.demoproject.book.internal;
 
 import java.util.List;
-import java.util.stream.IntStream;
 import org.spring.createa.demoproject.book.BookDTO;
-import org.spring.createa.demoproject.book.BookSearchResult;
 import org.spring.createa.demoproject.book.Category;
 import org.spring.createa.demoproject.book.ExternalBookService;
 import org.springframework.stereotype.Controller;
@@ -30,24 +28,5 @@ public class BookController {
     model.addAttribute("currentCategory", category);
     model.addAttribute("books", popularBooks);
     return "book-popular";
-  }
-
-  @GetMapping("/books")
-  String searchBook(@RequestParam String query,
-      @RequestParam(required = false) Integer pageNo,
-      @RequestParam(required = false) Integer pageSize,
-      Model model) {
-    pageNo = pageNo == null ? 1 : pageNo;
-    pageSize = pageSize == null ? 20 : pageSize;
-
-    BookSearchResult result = externalBookService.searchBooks(query, pageNo, pageSize);
-
-    model.addAttribute("books", result.books());
-    model.addAttribute("numbers", IntStream.rangeClosed(1, result.totalPages()).toArray());
-    model.addAttribute("currentPage", pageNo);
-    model.addAttribute("pageSize", pageSize);
-    model.addAttribute("query", query);
-
-    return "book-search";
   }
 }

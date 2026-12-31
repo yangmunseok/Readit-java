@@ -30,6 +30,16 @@ export function useBook(isbn13: string) {
   })
 }
 
+export type SearchResult = { books: Book[]; totalPages: number }
+
+export function useSearchBooks(query: string, page: number) {
+  return useQuery({
+    queryKey: ['books', 'search', query, page],
+    queryFn: () => api.get<SearchResult>(`/api/books?${new URLSearchParams({ query, page: String(page) })}`),
+    staleTime: Infinity,
+  })
+}
+
 /** 대출이 많은 순서로 100권. 순위는 하루에 한 번 바뀐다. */
 export function usePopularBooks() {
   return useQuery({
