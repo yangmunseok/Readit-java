@@ -1,3 +1,4 @@
+import { Prompt } from '@/components/Prompt'
 import { Section } from '@/components/layout/Section'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
@@ -5,6 +6,7 @@ import { PopularBooks } from '@/features/book/PopularBooks'
 import { RecommendedBooks } from '@/features/book/RecommendedBooks'
 import { SearchBox } from '@/features/book/SearchBox'
 import { useMe } from '@/features/user/api'
+import { LoginLink } from '@/features/user/LoginLink'
 
 export function HomePage() {
   const { data: me } = useMe()
@@ -19,7 +21,12 @@ export function HomePage() {
         <Section title="도서 랭킹" more={{ href: '/books/popular', label: '랭킹 더보기' }}>
           <PopularBooks />
         </Section>
-        <RecommendedBooks userName={me?.name} />
+        {me && <RecommendedBooks userName={me.name} />}
+        {me === null && (
+          <Section title="추천 도서">
+            <Prompt action={<LoginLink>로그인</LoginLink>}>로그인하면 조회한 책을 바탕으로 책을 추천해 드려요.</Prompt>
+          </Section>
+        )}
       </main>
       <SiteFooter />
     </>

@@ -1,3 +1,5 @@
+import { rememberPage } from './returnPath'
+
 const DEFAULT_MESSAGE = '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
 
 /** 서버가 오류로 응답했을 때 던진다. message는 화면에 그대로 보여줄 수 있다. */
@@ -50,6 +52,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   // 본문 없는 401은 로그인하지 않은 경우다. 로그인에 실패한 401에는 이유가 들어 있다.
   if (response.status === 401 && !isJson(response)) {
+    rememberPage()
     window.location.assign('/login')
   }
   if (!response.ok) {

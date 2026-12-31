@@ -30,14 +30,15 @@ test('서버가 보낸 오류 문구를 그대로 전달한다', async () => {
   })
 })
 
-test('로그인하지 않았으면 로그인 화면으로 이동한다', async () => {
+test('로그인해야 하는 요청이면 보던 화면을 기억하고 로그인 화면으로 이동한다', async () => {
   const { api } = await loadApi()
   const assign = vi.fn()
-  vi.stubGlobal('window', { location: { assign } })
+  vi.stubGlobal('window', { location: { assign, pathname: '/books', search: '?query=a' } })
   fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }))
 
   await expect(api.get('/api/me')).rejects.toMatchObject({ status: 401 })
   expect(assign).toHaveBeenCalledWith('/login')
+  expect(sessionStorage.getItem('returnPath')).toBe('/books?query=a')
   vi.unstubAllGlobals()
 })
 

@@ -24,6 +24,7 @@ function sentTo(path: string) {
 }
 
 beforeEach(() => {
+  sessionStorage.clear()
   reply = () => new Response(null, { status: 204 })
   assign.mockReset()
   fetchMock.mockReset()
@@ -45,6 +46,16 @@ test('로그인하면 홈을 연다', async () => {
 
   await waitFor(() => expect(assign).toHaveBeenCalledExactlyOnceWith('/'))
   expect(Object.fromEntries(sentTo('/api/login') as URLSearchParams)).toEqual({ username: '독자', password: 'p&ss' })
+})
+
+test('보던 화면이 있으면 로그인한 뒤 그 화면으로 돌아간다', async () => {
+  sessionStorage.setItem('returnPath', '/books/9788936434267')
+  renderPage(<LoginPage />)
+  await userEvent.type(screen.getByLabelText('사용자 이름'), '독자')
+  await userEvent.type(screen.getByLabelText('비밀번호'), 'pass')
+  await userEvent.click(screen.getByRole('button', { name: '로그인' }))
+
+  await waitFor(() => expect(assign).toHaveBeenCalledExactlyOnceWith('/books/9788936434267'))
 })
 
 test('로그인에 실패하면 이유를 보여주고 입력한 이름을 남긴다', async () => {

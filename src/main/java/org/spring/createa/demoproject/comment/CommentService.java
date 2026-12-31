@@ -45,8 +45,9 @@ public class CommentService {
     commentRepository.save(comment);
   }
 
+  /** @param viewerId 로그인하지 않았으면 null */
   @Transactional(readOnly = true)
-  public List<CommentView> findCommentsByIsbn13(String isbn13, int viewerId) {
+  public List<CommentView> findCommentsByIsbn13(String isbn13, Integer viewerId) {
     return toViews(commentRepository.findCommentsByIsbn13(isbn13), viewerId);
   }
 
@@ -95,14 +96,15 @@ public class CommentService {
     return toViews(List.of(comment), viewerId).getFirst();
   }
 
-  private List<CommentView> toViews(List<Comment> comments, int viewerId) {
+  private List<CommentView> toViews(List<Comment> comments, Integer viewerId) {
     Map<Integer, String> names = userQueryService.findNamesByIds(comments.stream()
         .map(Comment::getCommenterId).filter(Objects::nonNull).collect(Collectors.toSet()));
     return comments.stream()
         .map(comment -> new CommentView(comment.getId(), comment.getIsbn13(), comment.getContent(),
             comment.getScore(), comment.getLikes(),
             names.getOrDefault(comment.getCommenterId(), UNKNOWN_USER),
-            comment.getLikerIds().contains(viewerId), comment.isWrittenBy(viewerId)))
+            viewerId != null && comment.getLikerIds().contains(viewerId),
+            viewerId != null && comment.isWrittenBy(viewerId)))
         .toList();
   }
 }

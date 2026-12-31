@@ -12,9 +12,12 @@ afterEach(() => {
   // <title>은 React가 직접 지우므로 건드리지 않는다.
   document.querySelector('meta[name="error-status"]')?.remove()
   window.history.replaceState(null, '', '/')
+  sessionStorage.clear()
+  vi.unstubAllGlobals()
 })
 
 function open(address: string) {
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 204 }))
   window.history.replaceState(null, '', address)
   render(<App />)
 }
@@ -37,6 +40,12 @@ test.each([
   open('/login')
   expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
   expect(screen.queryByLabelText('비밀번호')).not.toBeInTheDocument()
+})
+
+test('소셜 로그인에 성공하면 로그인하기 전에 보던 화면으로 돌아간다', () => {
+  sessionStorage.setItem('returnPath', '/none?query=a')
+  open('/login/success')
+  expect(window.location.pathname + window.location.search).toBe('/none?query=a')
 })
 
 test('화면을 그리다 오류가 나면 빈 화면 대신 안내한다', () => {

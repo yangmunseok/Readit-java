@@ -73,7 +73,7 @@ class LoginTest {
 
     assertThat(postLogin(name, password)).hasStatus(401).bodyJson()
         .extractingPath("$.detail").isEqualTo("사용자 이름이나 비밀번호가 맞지 않습니다.");
-    assertThat(mvc.get().uri("/api/me").session(session)).hasStatus(401);
+    assertThat(mvc.get().uri("/api/me").session(session)).hasStatus(204);
   }
 
   @Test

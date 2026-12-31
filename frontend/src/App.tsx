@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ApiError } from '@/lib/api'
+import { returnPath } from '@/lib/returnPath'
 import { BookDetailPage } from '@/pages/BookDetailPage'
 import { BookSearchPage } from '@/pages/BookSearchPage'
 import { ErrorPage } from '@/pages/ErrorPage'
@@ -42,6 +43,8 @@ export function App() {
               <Route path="/books/popular" element={<PopularBooksPage />} />
               <Route path="/books/:isbn13" element={<BookDetailPage />} />
               <Route path="/login" element={<LoginPage />} />
+              {/* 소셜 로그인에 성공하면 서버가 여기로 보낸다. */}
+              <Route path="/login/success" element={<Navigate to={returnPath()} replace />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="*" element={<ErrorPage status={404} />} />
             </Routes>

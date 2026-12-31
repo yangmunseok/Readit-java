@@ -37,7 +37,9 @@ public class BookPageApiController {
     } catch (NoSuchElementException e) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "책을 찾을 수 없습니다.");
     }
-    viewHistoryService.record(user.id(), isbn13);
+    if (user != null) {
+      viewHistoryService.record(user.id(), isbn13);
+    }
     return book;
   }
 

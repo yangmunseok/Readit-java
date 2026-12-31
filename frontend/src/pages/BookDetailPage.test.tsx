@@ -20,6 +20,7 @@ const mine: Comment = {
 const others: Comment = { ...mine, id: 2, content: '남이 쓴 리뷰', score: 5, commenterName: '남', mine: false }
 
 let comments: Comment[]
+let loggedIn: boolean
 let requests: { method: string; url: string; body: unknown }[]
 
 /** 리뷰를 메모리에 저장하는 가짜 서버. */
@@ -29,6 +30,9 @@ function fakeServer(url: string, init: RequestInit = {}): Response {
   requests.push({ method, url, body })
   const id = Number(url.split('/')[3])
 
+  if (url === '/api/me') {
+    return loggedIn ? Response.json({ id: 1, name: '나' }) : new Response(null, { status: 204 })
+  }
   if (url === '/api/csrf') return Response.json({ headerName: 'X-CSRF-TOKEN', token: 't' })
   if (url.startsWith(`/api/books/${ISBN}/libraries`)) {
     return Response.json(
@@ -79,6 +83,7 @@ async function review(content: string) {
 }
 
 beforeEach(() => {
+  loggedIn = true
   comments = [mine, others]
   requests = []
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => fakeServer(url, init))
@@ -162,4 +167,14 @@ test('좋아요를 누르면 눌린 상태와 개수가 바뀐다', async () => 
   await user.click((await review('남이 쓴 리뷰')).getByRole('button', { name: '좋아요 0개' }))
 
   expect(await screen.findByRole('button', { name: '좋아요 1개' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('로그인하지 않았으면 리뷰는 읽을 수 있지만, 쓰는 칸 대신 로그인을 안내한다', async () => {
+  loggedIn = false
+  comments = [others]
+  renderPage()
+
+  expect(await screen.findByText('남이 쓴 리뷰')).toBeInTheDocument()
+  expect(await screen.findByText('리뷰를 쓰려면 로그인해 주세요.')).toBeInTheDocument()
+  expect(screen.queryByRole('textbox', { name: '리뷰 내용' })).not.toBeInTheDocument()
 })

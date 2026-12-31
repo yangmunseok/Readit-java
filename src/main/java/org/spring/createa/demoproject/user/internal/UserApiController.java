@@ -9,6 +9,7 @@ import org.spring.createa.demoproject.user.CurrentUser;
 import org.spring.createa.demoproject.user.UserSummary;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,9 +29,10 @@ public class UserApiController {
     this.userService = userService;
   }
 
+  /** 로그인하지 않았으면 본문 없이 204로 답한다. */
   @GetMapping("/api/me")
-  UserSummary me(@CurrentUser UserSummary user) {
-    return user;
+  ResponseEntity<UserSummary> me(@CurrentUser UserSummary user) {
+    return user == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(user);
   }
 
   /** 데이터를 바꾸는 요청은 여기서 받은 token을 headerName 헤더에 담아 보내야 한다. */

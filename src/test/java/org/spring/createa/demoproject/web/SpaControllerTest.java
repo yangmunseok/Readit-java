@@ -1,7 +1,6 @@
 package org.spring.createa.demoproject.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,18 +22,10 @@ class SpaControllerTest {
   MockMvcTester mvc;
 
   @ParameterizedTest
-  @ValueSource(strings = {"/", "/books?query=almond", "/books/popular", "/books/9788936434267"})
-  @DisplayName("React 화면은 로그인해야 볼 수 있다")
-  void servesReactAppAfterLogin(String uri) {
-    assertThat(mvc.get().uri(uri).with(user("tester")))
-        .hasForwardedUrl("/app/index.html");
-    assertThat(mvc.get().uri(uri).accept(MediaType.TEXT_HTML)).hasStatus3xxRedirection();
-  }
-
-  @ParameterizedTest
-  @ValueSource(strings = {"/login", "/login?error=email_in_use", "/signup"})
-  @DisplayName("로그인과 가입 화면은 로그인하지 않아도 볼 수 있다")
-  void servesPublicPages(String uri) {
+  @ValueSource(strings = {"/", "/books?query=almond", "/books/popular", "/books/9788936434267",
+      "/login", "/login?error=email_in_use", "/login/success", "/signup"})
+  @DisplayName("화면은 로그인하지 않아도 볼 수 있다")
+  void servesReactApp(String uri) {
     assertThat(mvc.get().uri(uri).accept(MediaType.TEXT_HTML))
         .hasForwardedUrl("/app/index.html");
   }
