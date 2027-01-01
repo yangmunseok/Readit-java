@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.popular;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -12,8 +12,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.Category;
-import org.spring.createa.demoproject.book.internal.PopularBookResponse.Doc;
-import org.spring.createa.demoproject.book.internal.PopularBookResponse.Response;
+import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryBook;
+import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
+import org.spring.createa.demoproject.book.internal.client.data4library.PopularBookResponse;
+import org.spring.createa.demoproject.book.internal.client.data4library.PopularBookResponse.Doc;
+import org.spring.createa.demoproject.book.internal.client.data4library.PopularBookResponse.Response;
 
 class Data4LibraryPopularBookProviderTest {
 

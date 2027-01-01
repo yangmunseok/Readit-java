@@ -9,6 +9,8 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.book.Book;
+import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
+import org.spring.createa.demoproject.book.internal.client.data4library.GetBookRecommendationResponse;
 
 class BookRecommendationServiceTest {
 

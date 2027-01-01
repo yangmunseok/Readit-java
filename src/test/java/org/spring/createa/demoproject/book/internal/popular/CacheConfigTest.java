@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.popular;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;

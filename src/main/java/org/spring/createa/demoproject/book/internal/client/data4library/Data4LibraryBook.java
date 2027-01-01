@@ -1,8 +1,10 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.client.data4library;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Arrays;
 import org.spring.createa.demoproject.book.Book;
+import org.spring.createa.demoproject.book.internal.catalog.CatalogAuthors;
+import org.spring.createa.demoproject.book.internal.catalog.CatalogTitle;
 
 /** 도서관 정보나루가 보내는 책. API마다 일부 항목이 빠져 있고, 빠진 항목은 null이다. */
 public record Data4LibraryBook(

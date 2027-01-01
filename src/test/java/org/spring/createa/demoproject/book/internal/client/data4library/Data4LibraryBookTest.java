@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.client.data4library;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

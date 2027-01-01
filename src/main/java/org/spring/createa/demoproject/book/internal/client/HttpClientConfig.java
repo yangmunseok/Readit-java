@@ -1,6 +1,8 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.client;
 
 import lombok.extern.slf4j.Slf4j;
+import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
+import org.spring.createa.demoproject.book.internal.client.kakao.KakaoBookSearchApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;

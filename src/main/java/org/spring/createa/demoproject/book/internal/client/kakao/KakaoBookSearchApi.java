@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.client.kakao;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestHeader;

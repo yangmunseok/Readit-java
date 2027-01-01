@@ -1,8 +1,9 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.popular;
 
 import java.util.List;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.Category;
+import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;

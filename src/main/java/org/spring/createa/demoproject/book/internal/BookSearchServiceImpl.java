@@ -4,6 +4,9 @@ import java.util.Optional;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookSearchResult;
 import org.spring.createa.demoproject.book.BookSearchService;
+import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
+import org.spring.createa.demoproject.book.internal.client.kakao.KakaoBookSearchApi;
+import org.spring.createa.demoproject.book.internal.client.kakao.KakaoSearchBookResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 

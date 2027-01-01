@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.catalog;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -17,14 +17,14 @@ import java.util.regex.Pattern;
  *
  * @param subtitle 부제. 없으면 null
  */
-record CatalogTitle(String title, String subtitle) {
+public record CatalogTitle(String title, String subtitle) {
 
   private static final String MARK = "[\\s\\u00a0]+%s(?=[^\\s\\u00a0])";
   private static final Pattern FIRST_MARK = Pattern.compile(MARK.formatted("([:=/])"));
   private static final Pattern NEXT_MARK = Pattern.compile(MARK.formatted("[=/]"));
   private static final Pattern SLASH = Pattern.compile(MARK.formatted("/"));
 
-  static CatalogTitle parse(String text) {
+  public static CatalogTitle parse(String text) {
     if (text == null) {
       return new CatalogTitle(null, null);
     }

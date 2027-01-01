@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.client.data4library;
 
 import java.util.List;
 import org.spring.createa.demoproject.book.Book;

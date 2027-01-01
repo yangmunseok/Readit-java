@@ -84,14 +84,14 @@ caller needs, not by provider, so a source can change without touching callers:
   most loaned books (Data4Library); the React pages describe that criterion and show `ranking`.
 
 Response records in `book.internal` convert each API's shape to `Book`, whose fields are ready to show;
-keep an API's own field names inside `book.internal`. All Data4Library endpoints share `Data4LibraryBook`. Data4Library sends HTML-escaped text (`&lt;`,
+keep an API's own field names inside `book.internal.client`, which has one package per provider. All Data4Library endpoints share `Data4LibraryBook`. Data4Library sends HTML-escaped text (`&lt;`,
 `&middot;`); the client's JSON converter unescapes every string (`HtmlUnescapingDeserializer`), so do not unescape again.
 Its `bookname` joins title, subtitle and English title with library punctuation, which `CatalogTitle` splits;
 `Data4LibraryBook` also appends the volume number, which tells the books of a series apart. `CatalogAuthors` unifies how
 libraries write `authors`.
 
 **Popular books cache:** `PopularBookServiceImpl` reads the Caffeine `LoadingCache<Category, List<Book>>` bean in
-`CacheConfig`, which loads through `PopularBookProvider`. A `CommandLineRunner` fills every category at startup; one that
+`book.internal.popular`, which loads through `PopularBookProvider`. A `CommandLineRunner` fills every category at startup; one that
 fails is logged and loaded again on first use. Search results are not cached.
 
 **Authentication:** form login and OIDC (Google, Kakao) both produce a `UserPrincipal` wrapping the `User` entity.

@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.client;
 
 import org.springframework.web.util.HtmlUtils;
 import tools.jackson.core.JsonParser;

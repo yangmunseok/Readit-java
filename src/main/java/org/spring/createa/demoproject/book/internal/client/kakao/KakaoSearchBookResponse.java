@@ -1,10 +1,12 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.client.kakao;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
 import org.spring.createa.demoproject.book.Book;
+import org.spring.createa.demoproject.book.internal.catalog.CatalogAuthors;
+import org.spring.createa.demoproject.book.internal.catalog.CatalogTitle;
 
 public record KakaoSearchBookResponse(Meta meta, List<Doc> documents) {
 
