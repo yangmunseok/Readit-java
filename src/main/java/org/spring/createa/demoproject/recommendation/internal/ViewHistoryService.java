@@ -3,7 +3,7 @@ package org.spring.createa.demoproject.recommendation.internal;
 import java.time.Instant;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.spring.createa.demoproject.book.BookViewed;
+import org.spring.createa.demoproject.catalog.BookViewed;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;

@@ -13,8 +13,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.ModuleTest;
-import org.spring.createa.demoproject.book.BookRecommendationService;
-import org.spring.createa.demoproject.book.BookViewed;
+import org.spring.createa.demoproject.catalog.BookViewed;
+import org.spring.createa.demoproject.catalog.SimilarBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -31,7 +31,7 @@ class ViewHistoryServiceTest {
   @Autowired
   ApplicationEventPublisher eventPublisher;
   @MockitoBean
-  BookRecommendationService bookRecommendationService;
+  SimilarBookService similarBookService;
 
   @BeforeEach
   void init() {

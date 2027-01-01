@@ -52,8 +52,9 @@ https://github.com/user-attachments/assets/c61ef9a4-43ab-48d8-ab61-72433dc1cab0
 ## 📂 프로젝트 구조
 
 - `src/main/java/.../user`: 회원가입, 로그인, 보안 설정
-- `src/main/java/.../book`: 도서 검색, 상세, 랭킹, 소장 도서관 (외부 API 연동)
-- `src/main/java/.../comment`: 리뷰와 좋아요
+- `src/main/java/.../catalog`: 도서 검색, 상세, 인기 도서, 비슷한 책 (외부 API 연동)
+- `src/main/java/.../library`: 소장 도서관 찾기 (외부 API 연동)
+- `src/main/java/.../review`: 리뷰와 좋아요
 - `src/main/java/.../recommendation`: 도서 조회 기록과 맞춤 추천
 - `src/main/java/.../web`: React 화면의 주소와 오류 화면
 - 각 모듈의 `internal` 패키지는 다른 모듈에서 사용하지 않음

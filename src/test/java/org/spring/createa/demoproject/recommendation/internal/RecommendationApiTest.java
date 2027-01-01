@@ -9,8 +9,8 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.ModuleTest;
-import org.spring.createa.demoproject.book.Book;
-import org.spring.createa.demoproject.book.BookRecommendationService;
+import org.spring.createa.demoproject.catalog.Book;
+import org.spring.createa.demoproject.catalog.SimilarBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -26,7 +26,7 @@ class RecommendationApiTest {
   @Autowired
   MockMvcTester mvc;
   @MockitoBean
-  BookRecommendationService bookRecommendationService;
+  SimilarBookService similarBookService;
   @MockitoBean
   ViewHistoryService viewHistoryService;
 
@@ -37,7 +37,7 @@ class RecommendationApiTest {
   @DisplayName("로그인한 사용자가 최근에 본 책으로 추천한다")
   void recommendsFromOwnHistory() {
     when(viewHistoryService.findRecentIsbns(USER_ID)).thenReturn(List.of("A", "B"));
-    when(bookRecommendationService.recommendBooks(List.of("A", "B"))).thenReturn(List.of(book));
+    when(similarBookService.findSimilarBooks(List.of("A", "B"))).thenReturn(List.of(book));
 
     assertThat(get("/api/recommendations")).hasStatusOk().bodyJson()
         .extractingPath("$[0].isbn13").isEqualTo(ISBN);
@@ -46,7 +46,7 @@ class RecommendationApiTest {
   @Test
   @DisplayName("추천 API가 실패하면 빈 목록을 돌려준다")
   void emptyWhenRecommendationFails() {
-    when(bookRecommendationService.recommendBooks(any())).thenThrow(new RestClientException("down"));
+    when(similarBookService.findSimilarBooks(any())).thenThrow(new RestClientException("down"));
 
     assertThat(get("/api/recommendations")).hasStatusOk().bodyJson().isStrictlyEqualTo("[]");
   }

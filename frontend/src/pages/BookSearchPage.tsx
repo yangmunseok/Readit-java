@@ -1,8 +1,8 @@
 import { useSearchParams } from 'react-router'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
-import { SearchBox } from '@/features/book/SearchBox'
-import { SearchResults } from '@/features/book/SearchResults'
+import { SearchBox } from '@/features/catalog/SearchBox'
+import { SearchResults } from '@/features/catalog/SearchResults'
 
 // 카카오 도서 검색이 허용하는 마지막 페이지
 const MAX_PAGE = 50

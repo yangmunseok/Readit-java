@@ -12,13 +12,13 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.book.BookRecommendationService;
-import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
-import org.spring.createa.demoproject.book.internal.client.data4library.SearchDetailResponse;
-import org.spring.createa.demoproject.comment.internal.Comment;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
+import org.spring.createa.demoproject.catalog.SimilarBookService;
+import org.spring.createa.demoproject.catalog.internal.client.data4library.Data4LibraryServiceApi;
+import org.spring.createa.demoproject.catalog.internal.client.data4library.SearchDetailResponse;
 import org.spring.createa.demoproject.recommendation.internal.ViewedBook;
 import org.spring.createa.demoproject.recommendation.internal.ViewedBookRepository;
+import org.spring.createa.demoproject.review.internal.Review;
+import org.spring.createa.demoproject.review.internal.ReviewRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.spring.createa.demoproject.user.internal.UserRepository;
@@ -50,34 +50,34 @@ public class UserBindingTest {
   @Autowired
   UserRepository userRepository;
   @Autowired
-  CommentRepository commentRepository;
+  ReviewRepository reviewRepository;
   @Autowired
   ViewedBookRepository viewedBookRepository;
 
   @MockitoBean
-  BookRecommendationService bookRecommendationService;
+  SimilarBookService similarBookService;
   @MockitoBean
   Data4LibraryServiceApi data4LibraryServiceApi;
 
   User loginUser;
   UserPrincipal principal;
   int userId;
-  int commentId;
+  int reviewId;
 
   @BeforeEach
   void init() {
-    commentRepository.deleteAll();
+    reviewRepository.deleteAll();
     viewedBookRepository.deleteAll();
     userRepository.deleteAll();
     loginUser = userRepository.save(new User("tester@mail.com", "tester", "USER", "local", "pass"));
     userId = loginUser.getId();
     principal = UserPrincipal.builder().user(loginUser).name("tester").build();
-    commentId = commentRepository.save(new Comment(ISBN, "재밌네요", 3, userId, "tester")).getId();
+    reviewId = reviewRepository.save(new Review(ISBN, "재밌네요", 3, userId, "tester")).getId();
   }
 
   @Test
-  void likeOrUnlikeComment() {
-    assertThat(mvc.post().uri("/api/comments/{id}/like", commentId).param("id", "777")
+  void likeOrUnlikeReview() {
+    assertThat(mvc.post().uri("/api/comments/{id}/like", reviewId).param("id", "777")
         .param("role", "ADMIN").with(csrf()).with(user(principal))).hasStatusOk();
 
     assertThat(jdbcTemplate.queryForList("select liker_id from comments_liker", Integer.class))
@@ -86,8 +86,8 @@ public class UserBindingTest {
   }
 
   @Test
-  void postComment() {
-    commentRepository.deleteAll();
+  void postReview() {
+    reviewRepository.deleteAll();
 
     assertThat(mvc.post().uri("/api/comments").param("id", "777").param("role", "ADMIN")
         .contentType(MediaType.APPLICATION_JSON).content("""
@@ -95,33 +95,33 @@ public class UserBindingTest {
              "userId": 777, "commenterId": 777}""".formatted(ISBN))
         .with(csrf()).with(user(principal))).hasStatus(201);
 
-    assertThat(commentRepository.findAll()).extracting(Comment::getCommenterId)
+    assertThat(reviewRepository.findAll()).extracting(Review::getCommenterId)
         .containsExactly(userId);
     assertUserUnchanged();
   }
 
   @Test
-  void patchComment() {
-    assertThat(mvc.patch().uri("/api/comments/{id}", commentId).param("role", "ADMIN")
+  void patchReview() {
+    assertThat(mvc.patch().uri("/api/comments/{id}", reviewId).param("role", "ADMIN")
         .contentType(MediaType.APPLICATION_JSON).content("""
             {"content": "수정", "score": 5, "role": "ADMIN", "userId": 777, "commenterId": 777}""")
         .with(csrf()).with(user(principal))).hasStatusOk();
 
-    Comment patched = commentRepository.findCommentById(commentId);
+    Review patched = reviewRepository.findReviewById(reviewId);
     assertThat(patched.getContent()).isEqualTo("수정");
     assertThat(patched.getCommenterId()).isEqualTo(userId);
     assertUserUnchanged();
   }
 
   @Test
-  void deleteComment() {
-    int others = commentRepository.save(new Comment(ISBN, "남의 리뷰", 3, OTHER_ID, "남")).getId();
+  void deleteReview() {
+    int others = reviewRepository.save(new Review(ISBN, "남의 리뷰", 3, OTHER_ID, "남")).getId();
 
     assertThat(mvc.delete().uri("/api/comments/{id}", others).param("id", "777")
         .param("userId", "777").param("role", "ADMIN").with(csrf()).with(user(principal)))
         .hasStatus(403);
 
-    assertThat(commentRepository.existsById(others)).isTrue();
+    assertThat(reviewRepository.existsById(others)).isTrue();
     assertUserUnchanged();
   }
 
@@ -134,7 +134,7 @@ public class UserBindingTest {
     assertThat(mvc.get().uri("/api/recommendations").param("id", "777").param("role", "ADMIN")
         .with(user(principal))).hasStatusOk();
 
-    verify(bookRecommendationService).recommendBooks(List.of(ISBN));
+    verify(similarBookService).findSimilarBooks(List.of(ISBN));
     assertUserUnchanged();
   }
 

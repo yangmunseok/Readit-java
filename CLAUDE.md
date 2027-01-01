@@ -11,8 +11,8 @@ a React front end. User-facing messages are in Korean.
 ./mvnw spring-boot:run                                  # dev profile, local MySQL (readit_db)
 ./mvnw clean package -DskipTests
 ./mvnw test
-./mvnw test -Dtest=CommentTest                          # one class
-./mvnw test -Dtest=CommentTest#checkCommenter           # one method
+./mvnw test -Dtest=ReviewTest                           # one class
+./mvnw test -Dtest=ReviewTest#checkCommenter            # one method
 ```
 
 React front end (`frontend/`, Node 24):
@@ -58,9 +58,11 @@ loads: export it or use the IDE run configuration.
 **Modules** are the direct subpackages of `org.spring.createa.demoproject`, one per thing a user does, not one per table:
 
 - `user`: accounts, login and the security configuration. Depends on no other module, and none depends on it.
-- `book`: search, details, ranking, similar books and libraries. Depends on no other module.
-- `comment`: reviews and likes. Depends on no other module and has no public API.
-- `recommendation`: records which books each user viewed and recommends from the latest 10. Depends on `book` only and has no
+- `catalog`: finding books: search, details, popular books and similar books. Depends on no other module.
+- `library`: libraries holding a book. Depends on no other module and has no public API.
+- `review`: reviews and likes. Depends on no other module and has no public API. The table and the URL keep the old name
+  `comments`.
+- `recommendation`: records which books each user viewed and recommends from the latest 10. Depends on `catalog` only and has no
   public API.
 - `web`: the addresses of the React pages and the error page. Depends on no other module, and no module may depend on it.
 
@@ -70,7 +72,7 @@ loads: export it or use the IDE run configuration.
 A module's root package is its public API; other modules must not use its `internal` package. Put a type there only when another
 module uses it, never for a test: module tests live in the package of the class they test. An endpoint lives
 in the module whose job it is, even if it needs another module's data. When one module only has to react to
-another, publish an event: `book` publishes `BookViewed` when a logged-in user opens a book, and `recommendation` records it. The
+another, publish an event: `catalog` publishes `BookViewed` when a logged-in user opens a book, and `recommendation` records it. The
 listener is a plain `@EventListener`, because `@ApplicationModuleListener` is silently skipped when the publisher has no
 transaction. Books are identified across modules by
 `isbn13`.
@@ -78,30 +80,30 @@ transaction. Books are identified across modules by
 Planned: a `price` module that crawls bookstore pages for the lowest price. It should take an `isbn13`, depend on no other
 module, and serve its own endpoint for the book page.
 
-**Book data is not stored locally.** Books come from external APIs as `Book`, and only `User`, `Comment` and
-`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `book.internal.popular.Category` holds the
+**Book data is not stored locally.** Books come from external APIs as `Book`, and only `User`, `Review` and
+`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `catalog.internal.popular.Category` holds the
 Korean category labels; `Data4LibraryPopularBookProvider` maps them to KDC codes.
 
-**External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
-`@ImportHttpServices`. The services of `book` are split by what the
+**External APIs** are declarative `@HttpExchange` interfaces registered by the module that uses them through
+`@ImportHttpServices`; `HttpClientConfig` in the root package configures them all. The services are split by what the
 caller needs, not by provider, so a source can change without touching callers:
 
 - `BookSearchService`: search (Kakao) and details of one book (Data4Library, 도서관 정보나루).
-- `LibraryService`: libraries holding a book (Data4Library).
-- `BookRecommendationService`: books similar to the given ones (Data4Library). The only public one; `recommendation.internal.RecommendationService` feeds it the
+- `LibraryService` (in `library`): libraries holding a book (Data4Library).
+- `SimilarBookService`: books similar to the given ones (Data4Library). The only public one; `recommendation.internal.RecommendationService` feeds it the
   user's history.
 - `PopularBookService`: popular books per category. The criterion belongs to the `PopularBookProvider`, currently the 100
   most loaned books (Data4Library); the React pages describe that criterion and show `ranking`.
 
-Response records in `book.internal` convert each API's shape to `Book`, whose fields are ready to show;
-keep an API's own field names inside `book.internal.client`, which has one package per provider. All Data4Library endpoints share `Data4LibraryBook`. Data4Library sends HTML-escaped text (`&lt;`,
+Response records in `catalog.internal` convert each API's shape to `Book`, whose fields are ready to show;
+keep an API's own field names inside `catalog.internal.client`, which has one package per provider. All Data4Library endpoints for books share `Data4LibraryBook`. Data4Library sends HTML-escaped text (`&lt;`,
 `&middot;`); the client's JSON converter unescapes every string (`HtmlUnescapingDeserializer`), so do not unescape again.
 Its `bookname` joins title, subtitle and English title with library punctuation, which `CatalogTitle` splits;
 `Data4LibraryBook` also appends the volume number, which tells the books of a series apart. `CatalogAuthors` unifies how
 libraries write `authors`.
 
 **Popular books cache:** `PopularBookServiceImpl` reads the Caffeine `LoadingCache<Category, List<Book>>` bean in
-`book.internal.popular`, which loads through `PopularBookProvider`. A `CommandLineRunner` fills every category at startup; one that
+`catalog.internal.popular`, which loads through `PopularBookProvider`. A `CommandLineRunner` fills every category at startup; one that
 fails is logged and loaded again on first use. Search results are not cached.
 
 **Authentication:** form login and OIDC (Google, Kakao) both produce a `UserPrincipal` wrapping the `User` entity.
@@ -120,8 +122,8 @@ which is the provider's account id after an OIDC login. Pass the id on to servic
 `SecurityContextHolder` there. Do not bind request data to an entity or to anything
 kept in the session; `UserBindingTest` covers this, so extend it when adding handlers.
 
-- `comment` stores plain user ids and the name the writer had then. A feature for changing names must publish an event so that
-  `comment` can update them. `CommentService` returns `CommentView`, whose
+- `review` stores plain user ids and the name the writer had then. A feature for changing names must publish an event so that
+  `review` can update them. `ReviewService` returns `ReviewView`, whose
   `liked` and `mine` depend on the viewer.
 - `recommendation` stores one `viewed_books` row per user and book, also by plain user id.
 
@@ -136,7 +138,7 @@ serves its own `*ApiController`.
 - Errors are `ProblemDetail` JSON, whose `detail` is a Korean message for the user where the app sets one
   (`ApiExceptionHandler`, which applies only to `@RestController`).
 - Take ISBNs as `@Isbn13 String`, which rejects anything but 13 digits before an external API is called.
-- Return `Book`, or a record made for the response such as `CommentView`, never an entity or a type from `book.internal.client`. The fields of `Book` are the JSON
+- Return `Book`, or a record made for the response such as `ReviewView`, never an entity or a type from `catalog.internal.client`. The fields of `Book` are the JSON
   the React front end reads.
 
 **React front end:** to add a page, add its route in `frontend/src/App.tsx` and forward the same URL in `web.SpaController`.

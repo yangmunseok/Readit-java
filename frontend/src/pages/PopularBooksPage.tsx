@@ -2,9 +2,9 @@ import { useSearchParams } from 'react-router'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { Button } from '@/components/ui/button'
-import { useCategories, usePopularBooks } from '@/features/book/api'
-import { BookLink } from '@/features/book/BookLink'
-import { CategoryLinks } from '@/features/book/CategoryLinks'
+import { useCategories, usePopularBooks } from '@/features/catalog/api'
+import { BookLink } from '@/features/catalog/BookLink'
+import { CategoryLinks } from '@/features/catalog/CategoryLinks'
 
 export function PopularBooksPage() {
   const [params] = useSearchParams()
