@@ -6,12 +6,11 @@ import jakarta.validation.constraints.NotBlank;
 import java.util.Arrays;
 import java.util.List;
 import org.spring.createa.demoproject.Isbn13;
+import org.spring.createa.demoproject.LoginUserId;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookViewed;
 import org.spring.createa.demoproject.book.internal.popular.Category;
 import org.spring.createa.demoproject.book.internal.popular.PopularBookService;
-import org.spring.createa.demoproject.user.CurrentUser;
-import org.spring.createa.demoproject.user.UserSummary;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,11 +57,11 @@ public class BookApiController {
   }
 
   @GetMapping("/{isbn13}")
-  Book detail(@PathVariable @Isbn13 String isbn13, @CurrentUser UserSummary user) {
+  Book detail(@PathVariable @Isbn13 String isbn13, @LoginUserId Integer userId) {
     Book book = bookSearchService.findBookByIsbn(isbn13).orElseThrow(() ->
         new ResponseStatusException(HttpStatus.NOT_FOUND, "책을 찾을 수 없습니다."));
-    if (user != null) {
-      eventPublisher.publishEvent(new BookViewed(user.id(), isbn13));
+    if (userId != null) {
+      eventPublisher.publishEvent(new BookViewed(userId, isbn13));
     }
     return book;
   }

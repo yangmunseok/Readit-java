@@ -75,7 +75,7 @@ public class UserBindingTest {
     loginUser = userRepository.save(new User("tester@mail.com", "tester", "USER", "local", "pass"));
     userId = loginUser.getId();
     principal = UserPrincipal.builder().user(loginUser).name("tester").build();
-    commentId = commentRepository.save(new Comment(ISBN, "재밌네요", 3, userId)).getId();
+    commentId = commentRepository.save(new Comment(ISBN, "재밌네요", 3, userId, "tester")).getId();
   }
 
   @Test
@@ -118,7 +118,7 @@ public class UserBindingTest {
 
   @Test
   void deleteComment() {
-    int others = commentRepository.save(new Comment(ISBN, "남의 리뷰", 3, OTHER_ID)).getId();
+    int others = commentRepository.save(new Comment(ISBN, "남의 리뷰", 3, OTHER_ID, "남")).getId();
 
     assertThat(mvc.delete().uri("/api/comments/{id}", others).param("id", "777")
         .param("userId", "777").param("role", "ADMIN").with(csrf()).with(user(principal)))

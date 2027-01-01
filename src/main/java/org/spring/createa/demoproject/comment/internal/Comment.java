@@ -44,6 +44,9 @@ public class Comment {
 
   Integer commenterId;
 
+  // 리뷰를 쓸 때의 이름. 이 컬럼이 생기기 전에 쓴 리뷰는 null일 수 있다.
+  String commenterName;
+
   public boolean isWrittenBy(int userId) {
     return Objects.equals(commenterId, userId);
   }
@@ -62,11 +65,13 @@ public class Comment {
     return Objects.hashCode(id);
   }
 
-  public Comment(String isbn13, String content, Integer score, Integer commenterId) {
+  public Comment(String isbn13, String content, Integer score, Integer commenterId,
+      String commenterName) {
     this.isbn13 = isbn13;
     this.content = content;
     this.score = score;
     this.commenterId = commenterId;
+    this.commenterName = commenterName;
   }
 
   public Comment() {

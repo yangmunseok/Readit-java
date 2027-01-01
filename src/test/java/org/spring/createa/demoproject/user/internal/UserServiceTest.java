@@ -4,13 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.ModuleTest;
-import org.spring.createa.demoproject.user.UserQueryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -23,8 +19,6 @@ public class UserServiceTest {
 
   @Autowired
   UserService userService;
-  @Autowired
-  UserQueryService userQueryService;
 
   @MockitoBean
   PasswordEncoder passwordEncoder;
@@ -80,15 +74,5 @@ public class UserServiceTest {
 
     assertThatThrownBy(() -> userService.register(anotherUserWithSameUsername)).isInstanceOf(
         DuplicateUserException.class).hasMessage("이미 사용된 유저네임입니다.");
-  }
-
-  @Test
-  @DisplayName("다른 모듈에는 이름이 있는 회원의 이름만 알려준다")
-  void findsNames() {
-    int named = userRepository.save(user).getId();
-    int nameless = userRepository.save(new User("old@mail.com", null, "USER", "kakao", null)).getId();
-
-    assertThat(userQueryService.findNamesByIds(List.of(named, nameless, -1)))
-        .isEqualTo(Map.of(named, "name"));
   }
 }
