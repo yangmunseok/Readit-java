@@ -36,7 +36,7 @@ public class BookSearchTest {
   MockMvcTester mvc;
 
   @Autowired
-  ExternalBookService externalBookService;
+  BookSearchService bookSearchService;
 
   @Autowired
   JsonMapper jsonMapper;
@@ -65,7 +65,7 @@ public class BookSearchTest {
   void totalPages(int pageableCount, int expected) {
     kakaoReturns(pageableCount);
 
-    assertThat(externalBookService.searchBooks("아몬드", null, null).totalPages())
+    assertThat(bookSearchService.searchBooks("아몬드", null, null).totalPages())
         .isEqualTo(expected);
   }
 

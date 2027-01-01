@@ -15,8 +15,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.BookRecommendationService;
+import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.book.Category;
-import org.spring.createa.demoproject.book.ExternalBookService;
+import org.spring.createa.demoproject.book.PopularBookService;
 import org.spring.createa.demoproject.comment.CommentService;
 import org.spring.createa.demoproject.comment.CommentView;
 import org.spring.createa.demoproject.history.ViewHistoryService;
@@ -47,7 +49,11 @@ public class UserBindingTest {
   CommentService commentService;
 
   @MockitoBean
-  ExternalBookService externalBookService;
+  BookRecommendationService bookRecommendationService;
+  @MockitoBean
+  BookSearchService bookSearchService;
+  @MockitoBean
+  PopularBookService popularBookService;
 
   @MockitoBean
   ViewHistoryService viewHistoryService;
@@ -67,10 +73,10 @@ public class UserBindingTest {
 
     BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
         "https://example.com/book.jpg", 1);
-    when(externalBookService.findBookByIsbn(ISBN)).thenReturn(book);
-    when(externalBookService.getTop100LoanedBooks(Category.TOTAL))
+    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(book);
+    when(popularBookService.getPopularBooks(Category.TOTAL))
         .thenReturn(Collections.nCopies(6, book));
-    when(externalBookService.getRecommendations(any())).thenReturn(List.of());
+    when(bookRecommendationService.recommendBooks(any())).thenReturn(List.of());
   }
 
   @Test

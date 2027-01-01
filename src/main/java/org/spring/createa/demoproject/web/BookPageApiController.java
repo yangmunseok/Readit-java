@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import org.spring.createa.demoproject.Isbn13;
 import org.spring.createa.demoproject.book.BookResponse;
-import org.spring.createa.demoproject.book.ExternalBookService;
+import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.history.ViewHistoryService;
 import org.spring.createa.demoproject.user.CurrentUser;
 import org.spring.createa.demoproject.user.UserSummary;
@@ -18,13 +18,13 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class BookPageApiController {
 
-  private final ExternalBookService externalBookService;
+  private final BookSearchService bookSearchService;
   private final ViewHistoryService viewHistoryService;
   private final RecommendationService recommendationService;
 
-  public BookPageApiController(ExternalBookService externalBookService,
+  public BookPageApiController(BookSearchService bookSearchService,
       ViewHistoryService viewHistoryService, RecommendationService recommendationService) {
-    this.externalBookService = externalBookService;
+    this.bookSearchService = bookSearchService;
     this.viewHistoryService = viewHistoryService;
     this.recommendationService = recommendationService;
   }
@@ -33,7 +33,7 @@ public class BookPageApiController {
   BookResponse book(@PathVariable @Isbn13 String isbn13, @CurrentUser UserSummary user) {
     BookResponse book;
     try {
-      book = BookResponse.from(externalBookService.findBookByIsbn(isbn13));
+      book = BookResponse.from(bookSearchService.findBookByIsbn(isbn13));
     } catch (NoSuchElementException e) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "책을 찾을 수 없습니다.");
     }

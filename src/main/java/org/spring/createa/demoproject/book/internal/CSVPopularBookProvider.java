@@ -14,14 +14,14 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Profile("test")
-public class CSVBookRankingProvider implements BookRankingProvider {
+public class CSVPopularBookProvider implements PopularBookProvider {
 
 
   private static final String DEFAULT_BOOK_IMAGE_URL =
       "https://image.aladin.co.kr/product/24512/70/cover/k392630952_1.jpg";
 
   @Override
-  public List<BookDTO> getTop100LoanedBooks(Category category) {
+  public List<BookDTO> getPopularBooks(Category category) {
     String resourcePath = "csv/BestLoanList_" + category.getValue() + ".csv";
     InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourcePath);
     if (inputStream == null) {
