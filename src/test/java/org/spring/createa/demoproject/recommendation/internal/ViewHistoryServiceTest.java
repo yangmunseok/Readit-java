@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.history;
+package org.spring.createa.demoproject.recommendation.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -13,12 +13,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.ModuleTest;
+import org.spring.createa.demoproject.book.BookRecommendationService;
 import org.spring.createa.demoproject.book.BookViewed;
-import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @ModuleTest
 class ViewHistoryServiceTest {
@@ -29,6 +30,8 @@ class ViewHistoryServiceTest {
   ViewedBookRepository viewedBookRepository;
   @Autowired
   ApplicationEventPublisher eventPublisher;
+  @MockitoBean
+  BookRecommendationService bookRecommendationService;
 
   @BeforeEach
   void init() {

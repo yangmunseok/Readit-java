@@ -1,18 +1,16 @@
-package org.spring.createa.demoproject.history;
+package org.spring.createa.demoproject.recommendation.internal;
 
 import java.time.Instant;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.spring.createa.demoproject.book.BookViewed;
-import org.spring.createa.demoproject.history.internal.ViewedBook;
-import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-public class ViewHistoryService {
+class ViewHistoryService {
 
   private final ViewedBookRepository viewedBookRepository;
 

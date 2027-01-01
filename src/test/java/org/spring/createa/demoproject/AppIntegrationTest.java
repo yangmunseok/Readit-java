@@ -23,8 +23,7 @@ import org.spring.createa.demoproject.book.internal.client.kakao.KakaoBookSearch
 import org.spring.createa.demoproject.book.internal.client.kakao.KakaoSearchBookResponse;
 import org.spring.createa.demoproject.comment.internal.Comment;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
-import org.spring.createa.demoproject.history.ViewHistoryService;
-import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
+import org.spring.createa.demoproject.recommendation.internal.ViewedBookRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.spring.createa.demoproject.user.internal.UserRepository;
@@ -52,8 +51,6 @@ public class AppIntegrationTest {
   MockMvcTester mvc;
   @Autowired
   JsonMapper jsonMapper;
-  @Autowired
-  ViewHistoryService viewHistoryService;
   @Autowired
   CommentRepository commentRepository;
   @Autowired
@@ -153,7 +150,7 @@ public class AppIntegrationTest {
 
     assertThat(get("/api/books/" + ISBN)).hasStatusOk().bodyJson()
         .extractingPath("$.title").isEqualTo("아몬드");
-    assertThat(viewHistoryService.findRecentIsbns(me.getId())).containsExactly(ISBN);
+    assertThat(viewedBookRepository.findByUserIdAndIsbn13(me.getId(), ISBN)).isPresent();
     assertThat(get("/api/recommendations")).hasStatusOk().bodyJson()
         .extractingPath("$[0].isbn13").isEqualTo(ISBN);
   }

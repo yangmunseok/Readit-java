@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.history.internal;
+package org.spring.createa.demoproject.recommendation.internal;
 
 import java.util.List;
 import java.util.Optional;

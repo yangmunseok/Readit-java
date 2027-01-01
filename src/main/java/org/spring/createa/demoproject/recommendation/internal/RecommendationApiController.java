@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.web;
+package org.spring.createa.demoproject.recommendation.internal;
 
 import java.util.List;
 import org.spring.createa.demoproject.LoginUserId;

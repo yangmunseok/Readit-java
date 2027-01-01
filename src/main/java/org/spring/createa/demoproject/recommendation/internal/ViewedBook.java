@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.history.internal;
+package org.spring.createa.demoproject.recommendation.internal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

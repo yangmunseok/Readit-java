@@ -17,9 +17,8 @@ import org.spring.createa.demoproject.book.internal.client.data4library.Data4Lib
 import org.spring.createa.demoproject.book.internal.client.data4library.SearchDetailResponse;
 import org.spring.createa.demoproject.comment.internal.Comment;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
-import org.spring.createa.demoproject.history.ViewHistoryService;
-import org.spring.createa.demoproject.history.internal.ViewedBook;
-import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
+import org.spring.createa.demoproject.recommendation.internal.ViewedBook;
+import org.spring.createa.demoproject.recommendation.internal.ViewedBookRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.spring.createa.demoproject.user.internal.UserRepository;
@@ -54,8 +53,6 @@ public class UserBindingTest {
   CommentRepository commentRepository;
   @Autowired
   ViewedBookRepository viewedBookRepository;
-  @Autowired
-  ViewHistoryService viewHistoryService;
 
   @MockitoBean
   BookRecommendationService bookRecommendationService;
@@ -150,7 +147,8 @@ public class UserBindingTest {
     assertThat(mvc.get().uri("/api/books/{isbn}", ISBN).param("id", "777").param("role", "ADMIN")
         .with(user(principal))).hasStatusOk();
 
-    assertThat(viewHistoryService.findRecentIsbns(userId)).containsExactly(ISBN);
+    assertThat(viewedBookRepository.findAll()).extracting(ViewedBook::getUserId)
+        .containsExactly(userId);
     assertUserUnchanged();
   }
 

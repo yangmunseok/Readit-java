@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Section } from '@/components/layout/Section'
 import { Prompt } from '@/components/Prompt'
 import { Button } from '@/components/ui/button'
+import type { Book } from '@/features/book/api'
+import { BookLink } from '@/features/book/BookLink'
 import { cn } from '@/lib/utils'
-import { type Book, useRecommendedBooks } from './api'
-import { BookLink } from './BookLink'
+import { useRecommendedBooks } from './api'
 
 /** 최근에 본 책을 바탕으로 한 추천 도서. 추천할 책이 없으면 추천받는 방법을 알려준다. 로그인한 사용자에게만 쓴다. */
 export function RecommendedBooks({ userName }: { userName?: string }) {

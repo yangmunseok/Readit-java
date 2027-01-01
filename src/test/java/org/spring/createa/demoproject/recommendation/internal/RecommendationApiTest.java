@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.web;
+package org.spring.createa.demoproject.recommendation.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.ModuleTest;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookRecommendationService;
-import org.spring.createa.demoproject.history.ViewHistoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;

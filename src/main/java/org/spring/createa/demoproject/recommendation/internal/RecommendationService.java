@@ -1,15 +1,14 @@
-package org.spring.createa.demoproject.web;
+package org.spring.createa.demoproject.recommendation.internal;
 
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookRecommendationService;
-import org.spring.createa.demoproject.history.ViewHistoryService;
 import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-public class RecommendationService {
+class RecommendationService {
 
   private final BookRecommendationService bookRecommendationService;
   private final ViewHistoryService viewHistoryService;

@@ -55,21 +55,22 @@ loads: export it or use the IDE run configuration.
 
 ## Architecture
 
-**Modules** are the direct subpackages of `org.spring.createa.demoproject`:
+**Modules** are the direct subpackages of `org.spring.createa.demoproject`, one per thing a user does, not one per table:
 
 - `user`: accounts, login and the security configuration. Depends on no other module, and none depends on it.
-- `book`: search, details, ranking, recommendations and libraries. Depends on no other module.
+- `book`: search, details, ranking, similar books and libraries. Depends on no other module.
 - `comment`: reviews and likes. Depends on no other module and has no public API.
-- `history`: which books each user viewed; the latest 10 feed the recommendations. Depends on `book` only, for its event.
-- `web`: endpoints that combine modules (recommendations) and the addresses of the React pages. No module may depend on it.
+- `recommendation`: records which books each user viewed and recommends from the latest 10. Depends on `book` only and has no
+  public API.
+- `web`: the addresses of the React pages and the error page. Depends on no other module, and no module may depend on it.
 
 `ModularityTest` enforces these rules with Spring Modulith. Each module declares the modules it may use in its
 `package-info.java` (`allowedDependencies`); a new module needs one too.
 
 A module's root package is its public API; other modules must not use its `internal` package. Put a type there only when another
-module uses it, never for a test: module tests live in the package of the class they test. When an endpoint needs data from
-several modules, compose it in `web` instead of making the modules call each other. When one module only has to react to
-another, publish an event: `book` publishes `BookViewed` when a logged-in user opens a book, and `history` records it. The
+module uses it, never for a test: module tests live in the package of the class they test. An endpoint lives
+in the module whose job it is, even if it needs another module's data. When one module only has to react to
+another, publish an event: `book` publishes `BookViewed` when a logged-in user opens a book, and `recommendation` records it. The
 listener is a plain `@EventListener`, because `@ApplicationModuleListener` is silently skipped when the publisher has no
 transaction. Books are identified across modules by
 `isbn13`.
@@ -87,7 +88,7 @@ caller needs, not by provider, so a source can change without touching callers:
 
 - `BookSearchService`: search (Kakao) and details of one book (Data4Library, 도서관 정보나루).
 - `LibraryService`: libraries holding a book (Data4Library).
-- `BookRecommendationService`: books similar to the given ones (Data4Library). The only public one; `web.RecommendationService` feeds it the
+- `BookRecommendationService`: books similar to the given ones (Data4Library). The only public one; `recommendation.internal.RecommendationService` feeds it the
   user's history.
 - `PopularBookService`: popular books per category. The criterion belongs to the `PopularBookProvider`, currently the 100
   most loaned books (Data4Library); the React pages describe that criterion and show `ranking`.
@@ -122,13 +123,13 @@ kept in the session; `UserBindingTest` covers this, so extend it when adding han
 - `comment` stores plain user ids and the name the writer had then. A feature for changing names must publish an event so that
   `comment` can update them. `CommentService` returns `CommentView`, whose
   `liked` and `mine` depend on the viewer.
-- `history` stores one `viewed_books` row per user and book, also by plain user id.
+- `recommendation` stores one `viewed_books` row per user and book, also by plain user id.
 
 `POST /api/signup` binds to `RegisterRequestBody`, not `User`: binding the entity would let a request supply an existing `id`
 and overwrite that account.
 
 **JSON API (`/api/**`):** used by the React front end. Each module
-serves its own `*ApiController`, and endpoints that combine modules live in `web`.
+serves its own `*ApiController`.
 
 - Without a login it answers 401 with no body instead of redirecting; `api.ts` goes to `/login` only for those. `/api/csrf`,
   `/api/signup` and `/api/login` work without one. Writes need the token from `GET /api/csrf` in the header it names.

@@ -61,14 +61,6 @@ export function useCategories() {
   })
 }
 
-/** 책을 조회할 때마다 달라지므로 화면을 열 때마다 다시 불러온다. */
-export function useRecommendedBooks() {
-  return useQuery({
-    queryKey: ['recommendations'],
-    queryFn: () => api.get<Book[]>('/api/recommendations'),
-  })
-}
-
 /** 시·군·구를 고르기 전에는 요청하지 않는다. */
 export function useLibraries(isbn13: string, region: string, district: string) {
   return useQuery({
