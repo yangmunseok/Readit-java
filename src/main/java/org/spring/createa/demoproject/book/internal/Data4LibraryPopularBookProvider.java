@@ -25,6 +25,23 @@ public class Data4LibraryPopularBookProvider implements PopularBookProvider {
 
   @Override
   public List<Book> getPopularBooks(Category category) {
-    return data4LibraryServiceApi.getPopularBooks(100, category.getKdc(), authKey, format).books();
+    return data4LibraryServiceApi.getPopularBooks(100, kdc(category), authKey, format).books();
+  }
+
+  /** 정보나루가 분야를 구분하는 한국십진분류(KDC)의 첫 자리. 전체는 null이다. */
+  private static String kdc(Category category) {
+    return switch (category) {
+      case TOTAL -> null;
+      case GENERAL_WORK -> "0";
+      case PHILOSOPHY -> "1";
+      case RELIGION -> "2";
+      case SOCIAL_SCIENCE -> "3";
+      case NATURAL_SCIENCE -> "4";
+      case TECHNOLOGY -> "5";
+      case ART -> "6";
+      case LANGUAGE -> "7";
+      case LITERATURE -> "8";
+      case HISTORY -> "9";
+    };
   }
 }

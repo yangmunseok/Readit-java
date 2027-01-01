@@ -69,8 +69,8 @@ Planned: a `price` module that crawls bookstore pages for the lowest price. It s
 module, and be combined with book details in `web`.
 
 **Book data is not stored locally.** Books come from external APIs as `Book`, and only `User`, `Comment` and
-`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `book.Category` maps Korean
-ranking labels to KDC codes.
+`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `book.Category` holds the
+Korean category labels; `Data4LibraryPopularBookProvider` maps them to KDC codes.
 
 **External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
 `@ImportHttpServices`. The public interfaces of `book` are split by what the
