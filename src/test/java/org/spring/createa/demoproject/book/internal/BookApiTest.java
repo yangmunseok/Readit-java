@@ -5,31 +5,32 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.spring.createa.demoproject.user.LoginAs.loginAs;
 
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.spring.createa.demoproject.ModuleTest;
 import org.spring.createa.demoproject.book.Book;
-import org.spring.createa.demoproject.book.BookSearchResult;
-import org.spring.createa.demoproject.book.BookSearchService;
-import org.spring.createa.demoproject.book.Category;
-import org.spring.createa.demoproject.book.Library;
-import org.spring.createa.demoproject.book.LibraryService;
-import org.spring.createa.demoproject.book.PopularBookService;
+import org.spring.createa.demoproject.book.BookViewed;
+import org.spring.createa.demoproject.book.internal.popular.Category;
+import org.spring.createa.demoproject.book.internal.popular.PopularBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.modulith.test.AssertablePublishedEvents;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.web.client.RestClientException;
 
 @ModuleTest
 class BookApiTest {
 
   private static final String ISBN = "9788936434267";
+  private static final int USER_ID = 7;
 
   @Autowired
   MockMvcTester mvc;
@@ -86,17 +87,42 @@ class BookApiTest {
         .bodyJson().extractingPath("$[0].libName").isEqualTo("도서관");
   }
 
+  @Test
+  @DisplayName("로그인한 사용자가 책을 조회하면 이벤트를 발행한다")
+  void detail(AssertablePublishedEvents events) {
+    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(Optional.of(book));
+
+    assertThat(get("/api/books/" + ISBN)).hasStatusOk().bodyJson()
+        .extractingPath("$.title").isEqualTo("아몬드");
+    assertThat(events.ofType(BookViewed.class)).containsExactly(new BookViewed(USER_ID, ISBN));
+  }
+
+  @Test
+  @DisplayName("없는 책은 404, 외부 API 장애는 502이고 이벤트를 발행하지 않는다")
+  void detailFailures(AssertablePublishedEvents events) {
+    when(bookSearchService.findBookByIsbn("9780000000000")).thenReturn(Optional.empty());
+    when(bookSearchService.findBookByIsbn("9780000000001")).thenThrow(new RestClientException("down"));
+
+    assertThat(get("/api/books/9780000000000")).hasStatus(404);
+    assertThat(get("/api/books/9780000000001")).hasStatus(502);
+    assertThat(events.ofType(BookViewed.class)).isEmpty();
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"abc", "978893643426", "97889364342670", "978893643426X"})
   @DisplayName("ISBN이 숫자 13자리가 아니면 외부 API를 부르지 않고 400을 돌려준다")
   void invalidIsbn(String isbn) {
-    assertThat(get("/api/books/" + isbn + "/libraries?region=11&dtlRegion=11010")).hasStatus(400)
-        .bodyJson().extractingPath("$.detail").isEqualTo("ISBN은 숫자 13자리여야 합니다.");
+    for (String uri : List.of("/api/books/" + isbn,
+        "/api/books/" + isbn + "/libraries?region=11&dtlRegion=11010")) {
+      assertThat(get(uri)).hasStatus(400).bodyJson()
+          .extractingPath("$.detail").isEqualTo("ISBN은 숫자 13자리여야 합니다.");
+    }
 
+    verify(bookSearchService, never()).findBookByIsbn(any());
     verify(libraryService, never()).findOwnerLibraries(any(), any(), any());
   }
 
   private MvcTestResult get(String uri) {
-    return mvc.get().uri(uri).with(user("tester")).exchange();
+    return mvc.get().uri(uri).with(loginAs(USER_ID, "독자")).exchange();
   }
 }

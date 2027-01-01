@@ -2,11 +2,15 @@ package org.spring.createa.demoproject.history;
 
 import java.time.Instant;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.spring.createa.demoproject.book.BookViewed;
 import org.spring.createa.demoproject.history.internal.ViewedBook;
 import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
+import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class ViewHistoryService {
 
@@ -16,8 +20,18 @@ public class ViewHistoryService {
     this.viewedBookRepository = viewedBookRepository;
   }
 
+  /** 기록하지 못해도 책은 볼 수 있어야 하므로 오류를 넘기지 않는다. */
+  @EventListener
+  void on(BookViewed event) {
+    try {
+      record(event.userId(), event.isbn13());
+    } catch (RuntimeException e) {
+      log.warn("조회 기록을 저장하지 못했습니다", e);
+    }
+  }
+
   /** 조회한 책을 기록한다. 이미 본 책이면 조회 시각만 갱신한다. */
-  public void record(int userId, String isbn13) {
+  void record(int userId, String isbn13) {
     ViewedBook viewedBook = viewedBookRepository.findByUserIdAndIsbn13(userId, isbn13)
         .orElseGet(() -> new ViewedBook(userId, isbn13));
     viewedBook.setViewedAt(Instant.now());

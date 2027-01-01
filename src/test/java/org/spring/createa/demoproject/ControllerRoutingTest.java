@@ -1,17 +1,12 @@
 package org.spring.createa.demoproject;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
-import java.util.Collections;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.spring.createa.demoproject.book.Book;
-import org.spring.createa.demoproject.book.PopularBookService;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +15,6 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 @SpringBootTest
@@ -29,13 +23,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 @ExtendWith(OutputCaptureExtension.class)
 public class ControllerRoutingTest {
 
-  private static final String ISBN = "9788936434267";
-
   @Autowired
   MockMvcTester mvc;
-
-  @MockitoBean
-  PopularBookService popularBookService;
 
   @ParameterizedTest
   @CsvSource({
@@ -47,9 +36,6 @@ public class ControllerRoutingTest {
       "/signup, reactApp"})
   @DisplayName("각 주소가 맞는 컨트롤러로 연결되어 화면이 나오고, 호출 로그가 남는다")
   void rendersAndLogs(String uri, String method, CapturedOutput output) {
-    Book book = new Book(ISBN, "아몬드", null, "손원평", "창비", "2017", "설명",
-        "https://example.com/book.jpg", 1);
-    when(popularBookService.getPopularBooks(any())).thenReturn(Collections.nCopies(6, book));
     UserPrincipal principal = UserPrincipal.builder()
         .user(new User("tester@mail.com", "tester", "USER", "local", "pass")).name("tester").build();
 

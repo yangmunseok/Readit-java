@@ -1,9 +1,10 @@
-package org.spring.createa.demoproject.book;
+package org.spring.createa.demoproject.book.internal;
 
 import java.util.Optional;
+import org.spring.createa.demoproject.book.Book;
 
 /** 책을 찾고 정보를 가져온다. */
-public interface BookSearchService {
+interface BookSearchService {
 
   BookSearchResult searchBooks(String query, Integer pageNo, Integer pageSize);
 

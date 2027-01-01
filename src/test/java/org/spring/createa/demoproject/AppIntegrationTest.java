@@ -1,12 +1,13 @@
 package org.spring.createa.demoproject;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,11 +16,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookRecommendationService;
-import org.spring.createa.demoproject.book.BookSearchResult;
-import org.spring.createa.demoproject.book.BookSearchService;
-import org.spring.createa.demoproject.book.LibraryService;
-import org.spring.createa.demoproject.book.PopularBookService;
-import org.spring.createa.demoproject.comment.CommentService;
+import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
+import org.spring.createa.demoproject.book.internal.client.data4library.SearchDetailResponse;
+import org.spring.createa.demoproject.book.internal.client.data4library.SearchLibrariesResponse;
+import org.spring.createa.demoproject.book.internal.client.kakao.KakaoBookSearchApi;
+import org.spring.createa.demoproject.book.internal.client.kakao.KakaoSearchBookResponse;
+import org.spring.createa.demoproject.comment.internal.Comment;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
 import org.spring.createa.demoproject.history.ViewHistoryService;
 import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
@@ -51,8 +53,6 @@ public class AppIntegrationTest {
   @Autowired
   JsonMapper jsonMapper;
   @Autowired
-  CommentService commentService;
-  @Autowired
   ViewHistoryService viewHistoryService;
   @Autowired
   CommentRepository commentRepository;
@@ -63,11 +63,9 @@ public class AppIntegrationTest {
   @MockitoBean
   BookRecommendationService bookRecommendationService;
   @MockitoBean
-  BookSearchService bookSearchService;
+  KakaoBookSearchApi kakaoBookSearchApi;
   @MockitoBean
-  LibraryService libraryService;
-  @MockitoBean
-  PopularBookService popularBookService;
+  Data4LibraryServiceApi data4LibraryServiceApi;
 
   User me;
   Book book = new Book(ISBN, "아몬드", null, "손원평", "창비", "2017", "설명",
@@ -79,7 +77,9 @@ public class AppIntegrationTest {
     viewedBookRepository.deleteAll();
     userRepository.deleteAll();
     me = userRepository.save(new User("me@mail.com", "나", "USER", "local", "secret-hash"));
-    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(Optional.of(book));
+    when(data4LibraryServiceApi.getBookByIsbn(eq(ISBN), any(), any())).thenReturn(jsonMapper.readValue("""
+        {"response": {"detail": [{"book": {"bookname": "아몬드", "isbn13": "%s"}}]}}""".formatted(ISBN),
+        SearchDetailResponse.class));
   }
 
   @ParameterizedTest
@@ -96,8 +96,10 @@ public class AppIntegrationTest {
   @Test
   @DisplayName("로그인하지 않아도 책을 찾아볼 수 있고, 조회 기록은 남지 않는다")
   void anonymousBooks() {
-    when(bookSearchService.searchBooks("a", 1, 20))
-        .thenReturn(new BookSearchResult(List.of(book), 1));
+    when(kakaoBookSearchApi.searchBook(any(), any(), any(), any())).thenReturn(jsonMapper.readValue(
+        "{\"meta\": {\"pageable_count\": 0}, \"documents\": []}", KakaoSearchBookResponse.class));
+    when(data4LibraryServiceApi.searchLibraries(any(), any(), any(), any(), any())).thenReturn(
+        jsonMapper.readValue("{\"response\": {\"libs\": []}}", SearchLibrariesResponse.class));
 
     for (String uri : List.of("/api/books?query=a", "/api/books/popular", "/api/books/categories",
         "/api/books/" + ISBN, "/api/books/" + ISBN + "/libraries?region=11&dtlRegion=11010")) {
@@ -109,8 +111,10 @@ public class AppIntegrationTest {
   @Test
   @DisplayName("로그인하지 않아도 리뷰를 읽을 수 있고, 내 리뷰나 좋아요로 표시되지 않는다")
   void anonymousComments() {
-    int id = commentService.addComment(ISBN, "재밌네요", 5, me.getId()).id();
-    commentService.likeOrUnlikeComment(id, me.getId());
+    Comment written = new Comment(ISBN, "재밌네요", 5, me.getId());
+    written.setLikes(1);
+    written.getLikerIds().add(me.getId());
+    commentRepository.save(written);
 
     assertThat(mvc.get().uri("/api/comments?isbn13=" + ISBN)).hasStatusOk().bodyJson()
         .extractingPath("$[0]").asMap().containsEntry("commenterName", "나")

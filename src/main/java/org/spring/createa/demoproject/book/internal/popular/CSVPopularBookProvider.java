@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import org.spring.createa.demoproject.book.Book;
-import org.spring.createa.demoproject.book.Category;
 import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryBook;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;

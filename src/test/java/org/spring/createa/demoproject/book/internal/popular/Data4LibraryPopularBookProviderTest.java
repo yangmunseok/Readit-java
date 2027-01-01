@@ -11,7 +11,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.spring.createa.demoproject.book.Book;
-import org.spring.createa.demoproject.book.Category;
 import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryBook;
 import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
 import org.spring.createa.demoproject.book.internal.client.data4library.PopularBookResponse;

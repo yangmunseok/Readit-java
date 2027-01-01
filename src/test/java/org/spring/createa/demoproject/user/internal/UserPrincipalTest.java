@@ -1,11 +1,9 @@
-package org.spring.createa.demoproject.user;
+package org.spring.createa.demoproject.user.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.user.internal.User;
-import org.spring.createa.demoproject.user.internal.UserPrincipal;
 
 class UserPrincipalTest {
 

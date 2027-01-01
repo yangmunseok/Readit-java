@@ -6,8 +6,6 @@ import java.time.Duration;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.spring.createa.demoproject.book.Book;
-import org.spring.createa.demoproject.book.Category;
-import org.spring.createa.demoproject.book.PopularBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;

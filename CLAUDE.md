@@ -46,7 +46,8 @@ loads: export it or use the IDE run configuration.
 - Tests of one module live in its package and use `@ModuleTest`, which starts only that module (Spring Modulith's
   `@ApplicationModuleTest`). Replace beans of other modules with `@MockitoBean`, never use their `internal` package, and
   log in with `LoginAs.loginAs(id, name)`. `SecurityConfig` belongs to `user`, so elsewhere Spring Boot's default security
-  applies: test access rules, and behaviour that needs several modules, in `AppIntegrationTest` in the root package.
+  applies: test access rules, and behaviour that needs several modules, in `AppIntegrationTest` in the root package. Tests
+  of the whole app mock the external API clients, not the services.
 - Other Spring context tests need `@ActiveProfiles("test")`; `@ModuleTest` includes it. The profile selects `CSVPopularBookProvider` (CSV files in
   `src/test/resources/csv`) over the API-backed `Data4LibraryPopularBookProvider`.
 - `src/test/resources/application.properties` configures H2 and replaces the main file rather than merging with it, so
@@ -56,33 +57,37 @@ loads: export it or use the IDE run configuration.
 
 **Modules** are the direct subpackages of `org.spring.createa.demoproject`:
 
-- `user`: accounts, login and the security configuration.
-- `book`: search, ranking, recommendations and libraries. Depends on no other module.
-- `comment`: reviews and likes. Depends on `user` only.
-- `history`: which books each user viewed; the latest 10 feed the recommendations. Depends on no other module.
-- `web`: endpoints that combine modules (book detail, recommendations) and the addresses of the React pages. No module may depend on it.
+- `user`: accounts, login and the security configuration. Depends on no other module.
+- `book`: search, details, ranking, recommendations and libraries. Depends on `user` only.
+- `comment`: reviews and likes. Depends on `user` only and has no public API.
+- `history`: which books each user viewed; the latest 10 feed the recommendations. Depends on `book` only, for its event.
+- `web`: endpoints that combine modules (recommendations) and the addresses of the React pages. No module may depend on it.
 
 `ModularityTest` enforces these rules with Spring Modulith. Each module declares the modules it may use in its
 `package-info.java` (`allowedDependencies`); a new module needs one too.
 
-A module's root package is its public API; other modules must not use its `internal` package. When a page needs data from
-several modules, compose it in `web` instead of making the modules call each other. Books are identified across modules by
+A module's root package is its public API; other modules must not use its `internal` package. Put a type there only when another
+module uses it, never for a test: module tests live in the package of the class they test. When an endpoint needs data from
+several modules, compose it in `web` instead of making the modules call each other. When one module only has to react to
+another, publish an event: `book` publishes `BookViewed` when a logged-in user opens a book, and `history` records it. The
+listener is a plain `@EventListener`, because `@ApplicationModuleListener` is silently skipped when the publisher has no
+transaction. Books are identified across modules by
 `isbn13`.
 
 Planned: a `price` module that crawls bookstore pages for the lowest price. It should take an `isbn13`, depend on no other
-module, and be combined with book details in `web`.
+module, and serve its own endpoint for the book page.
 
 **Book data is not stored locally.** Books come from external APIs as `Book`, and only `User`, `Comment` and
-`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `book.Category` holds the
+`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `book.internal.popular.Category` holds the
 Korean category labels; `Data4LibraryPopularBookProvider` maps them to KDC codes.
 
 **External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
-`@ImportHttpServices`. The public interfaces of `book` are split by what the
+`@ImportHttpServices`. The services of `book` are split by what the
 caller needs, not by provider, so a source can change without touching callers:
 
 - `BookSearchService`: search (Kakao) and details of one book (Data4Library, 도서관 정보나루).
 - `LibraryService`: libraries holding a book (Data4Library).
-- `BookRecommendationService`: books similar to the given ones (Data4Library). `web.RecommendationService` feeds it the
+- `BookRecommendationService`: books similar to the given ones (Data4Library). The only public one; `web.RecommendationService` feeds it the
   user's history.
 - `PopularBookService`: popular books per category. The criterion belongs to the `PopularBookProvider`, currently the 100
   most loaned books (Data4Library); the React pages describe that criterion and show `ranking`.
