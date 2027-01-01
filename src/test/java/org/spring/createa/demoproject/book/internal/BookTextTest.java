@@ -5,22 +5,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.spring.createa.demoproject.ModuleTest;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.book.Library;
 import org.spring.createa.demoproject.book.LibraryService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.http.client.MockClientHttpResponse;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
 
-@SpringBootTest
-@ActiveProfiles("test")
+@ModuleTest
 @DisplayName("외부 API가 HTML로 바꿔 보낸 글자를 원래 문자로 되돌린다")
 class BookTextTest {
 

@@ -4,30 +4,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
+import org.spring.createa.demoproject.ModuleTest;
 import org.spring.createa.demoproject.user.internal.DuplicateUserException;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
 import org.spring.createa.demoproject.user.internal.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-@SpringBootTest
-@ActiveProfiles("test")
-public class UnitTest {
+@ModuleTest
+public class UserServiceTest {
 
   @Autowired
   UserRepository userRepository;
-  @Autowired
-  CommentRepository commentRepository;
 
   @Autowired
   UserService userService;
+  @Autowired
+  UserQueryService userQueryService;
 
   @MockitoBean
   PasswordEncoder passwordEncoder;
@@ -38,7 +38,6 @@ public class UnitTest {
 
   @BeforeEach
   void clearDB() {
-    commentRepository.deleteAll();
     userRepository.deleteAll();
   }
 
@@ -104,5 +103,15 @@ public class UnitTest {
 
     assertThatThrownBy(() -> userService.register(anotherUserWithSameUsername)).isInstanceOf(
         DuplicateUserException.class).hasMessage("이미 사용된 유저네임입니다.");
+  }
+
+  @Test
+  @DisplayName("다른 모듈에는 이름이 있는 회원의 이름만 알려준다")
+  void findsNames() {
+    int named = userRepository.save(user).getId();
+    int nameless = userRepository.save(new User("old@mail.com", null, "USER", "kakao", null)).getId();
+
+    assertThat(userQueryService.findNamesByIds(List.of(named, nameless, -1)))
+        .isEqualTo(Map.of(named, "name"));
   }
 }

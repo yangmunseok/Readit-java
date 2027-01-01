@@ -14,25 +14,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.spring.createa.demoproject.ModuleTest;
 import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
 import org.spring.createa.demoproject.book.internal.client.data4library.SearchDetailResponse;
 import org.spring.createa.demoproject.book.internal.client.kakao.KakaoBookSearchApi;
 import org.spring.createa.demoproject.book.internal.client.kakao.KakaoSearchBookResponse;
 import org.spring.createa.demoproject.book.internal.client.kakao.KakaoSearchBookResponse.Doc;
 import org.spring.createa.demoproject.book.internal.client.kakao.KakaoSearchBookResponse.Meta;
-import org.spring.createa.demoproject.user.internal.User;
-import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
+@ModuleTest
 public class BookSearchTest {
 
   @Autowired
@@ -50,16 +44,13 @@ public class BookSearchTest {
   @MockitoBean
   Data4LibraryServiceApi data4LibraryServiceApi;
 
-  UserPrincipal principal = UserPrincipal.builder()
-      .user(new User("tester@mail.com", "tester", "USER", "local", "pass")).name("tester").build();
-
   @Test
   @DisplayName("요청한 페이지를 카카오에서 찾아 13자리 ISBN과 페이지 수를 돌려준다")
   void searchApi() {
     kakaoReturns(45);
 
     var result = assertThat(mvc.get().uri("/api/books").param("query", "아몬드").param("page", "3")
-        .with(user(principal))).hasStatusOk().bodyJson();
+        .with(user("tester"))).hasStatusOk().bodyJson();
     result.extractingPath("$.books[0].isbn13").isEqualTo("9788936434267");
     result.extractingPath("$.totalPages").isEqualTo(3);
     verify(kakaoBookSearchApi).searchBook(eq("아몬드"), eq(3), eq(20), any());
