@@ -6,5 +6,5 @@ import java.util.List;
 public interface BookRecommendationService {
 
   /** 바탕이 될 책이 없으면 빈 목록을 돌려준다. */
-  List<BookDTO> recommendBooks(List<String> isbn13s);
+  List<Book> recommendBooks(List<String> isbn13s);
 }

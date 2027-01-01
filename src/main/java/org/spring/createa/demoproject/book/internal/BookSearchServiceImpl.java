@@ -1,6 +1,6 @@
 package org.spring.createa.demoproject.book.internal;
 
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookSearchResult;
 import org.spring.createa.demoproject.book.BookSearchService;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,7 +39,7 @@ public class BookSearchServiceImpl implements BookSearchService {
   }
 
   @Override
-  public BookDTO findBookByIsbn(String isbn13) {
+  public Book findBookByIsbn(String isbn13) {
     return data4LibraryServiceApi.getBookByIsbn(isbn13, data4LibraryKey, "json").books()
         .getFirst();
   }

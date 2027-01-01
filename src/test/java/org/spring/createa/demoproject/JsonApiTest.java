@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookRecommendationService;
 import org.spring.createa.demoproject.book.BookSearchResult;
 import org.spring.createa.demoproject.book.BookSearchService;
@@ -76,7 +76,7 @@ public class JsonApiTest {
 
   User me;
   User other;
-  BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
+  Book book = new Book(ISBN, "아몬드", null, "손원평", "창비", "2017", "설명",
         "https://example.com/book.jpg", 1);
 
   @BeforeEach

@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 
 class BookRecommendationServiceTest {
 
@@ -18,7 +18,7 @@ class BookRecommendationServiceTest {
   @Test
   @DisplayName("여러 책의 ISBN을 정보나루의 형식으로 이어서 보낸다")
   void joinsIsbns() {
-    BookDTO book = new BookDTO("아몬드", null, null, null, null, null, null, null, null);
+    Book book = new Book("111", "아몬드", null, null, null, null, null, null, null);
     GetBookRecommendationResponse response = mock(GetBookRecommendationResponse.class);
     when(response.books()).thenReturn(List.of(book));
     when(api.getBookRecommendation(";111;222", "key", "json")).thenReturn(response);

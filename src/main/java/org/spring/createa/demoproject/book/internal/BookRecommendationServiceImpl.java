@@ -1,7 +1,7 @@
 package org.spring.createa.demoproject.book.internal;
 
 import java.util.List;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookRecommendationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ public class BookRecommendationServiceImpl implements BookRecommendationService 
   }
 
   @Override
-  public List<BookDTO> recommendBooks(List<String> isbn13s) {
+  public List<Book> recommendBooks(List<String> isbn13s) {
     if (isbn13s.isEmpty()) {
       return List.of();
     }

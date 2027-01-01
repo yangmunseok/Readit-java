@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 
 public record KakaoSearchBookResponse(Meta meta, List<Doc> documents) {
 
@@ -15,15 +15,15 @@ public record KakaoSearchBookResponse(Meta meta, List<Doc> documents) {
   public record Doc(List<String> authors, String contents, String isbn, String publisher,
                     String thumbnail, String title, OffsetDateTime datetime) {
 
-    public BookDTO toDto() {
-      return new BookDTO(title, String.join(",", authors), publisher,
-          Integer.toString(datetime.getYear()),
-          Arrays.stream(isbn.split(" ")).toList().getLast(), null, contents,
-          thumbnail, null);
+    public Book toBook() {
+      CatalogTitle catalogTitle = CatalogTitle.parse(title);
+      return new Book(Arrays.stream(isbn.split(" ")).toList().getLast(), catalogTitle.title(),
+          catalogTitle.subtitle(), CatalogAuthors.format(String.join(",", authors)), publisher,
+          Integer.toString(datetime.getYear()), contents, thumbnail, null);
     }
   }
 
-  public List<BookDTO> books() {
-    return this.documents.stream().map(Doc::toDto).toList();
+  public List<Book> books() {
+    return this.documents.stream().map(Doc::toBook).toList();
   }
 }

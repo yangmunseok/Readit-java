@@ -6,5 +6,5 @@ public interface BookSearchService {
   BookSearchResult searchBooks(String query, Integer pageNo, Integer pageSize);
 
   /** @throws java.util.NoSuchElementException 책이 없으면 */
-  BookDTO findBookByIsbn(String isbn13);
+  Book findBookByIsbn(String isbn13);
 }

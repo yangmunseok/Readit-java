@@ -1,42 +1,19 @@
 package org.spring.createa.demoproject.book.internal;
 
 import java.util.List;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 
-public record PopularBookResponse(
-    Response response
-) {
+public record PopularBookResponse(Response response) {
 
-  public record Response(
-      List<Doc> docs
-  ) {
+  public record Response(List<Doc> docs) {
 
   }
 
-
-  public record Doc(
-      RankedBook doc
-  ) {
+  public record Doc(Data4LibraryBook doc) {
 
   }
 
-  // Book + 확장 정보
-  public record RankedBook(
-      int ranking,
-      String bookname,
-      String authors,
-      String publisher,
-      String publication_year,
-      String isbn13,
-      String vol,
-      String bookImageURL,
-      String bookDtlUrl
-  ) {
-
-    public BookDTO toBook() {
-      return new BookDTO(bookname, authors, publisher, publication_year, isbn13, vol, null,
-          bookImageURL, ranking);
-    }
+  public List<Book> books() {
+    return response.docs.stream().map(doc -> doc.doc().toBook()).toList();
   }
 }
-

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.book.Library;
 import org.spring.createa.demoproject.book.LibraryService;
@@ -49,10 +49,10 @@ class BookTextTest {
         {"response": {"detail": [{"book": {"bookname": "&lt;아몬드&gt; 깊이 읽기", "authors": "A &amp; B",
           "description": "&quot;괴물&quot;이라 불린 소년&#39;s &hellip; it&apos;s"}}]}}""";
 
-    BookDTO book = bookSearchService.findBookByIsbn("9788936434267");
+    Book book = bookSearchService.findBookByIsbn("9788936434267");
 
-    assertThat(book.bookname()).isEqualTo("<아몬드> 깊이 읽기");
-    assertThat(book.authors()).isEqualTo("A & B");
+    assertThat(book.title()).isEqualTo("<아몬드> 깊이 읽기");
+    assertThat(book.author()).isEqualTo("A & B");
     assertThat(book.description()).isEqualTo("\"괴물\"이라 불린 소년's … it's");
     assertThat(book.publisher()).isNull();
   }
@@ -64,10 +64,10 @@ class BookTextTest {
           "authors": ["A&amp;B", "C"], "isbn": "8936434267 9788936434267", "publisher": "창비",
           "thumbnail": "", "datetime": "2017-03-31T00:00:00.000+09:00"}]}""";
 
-    BookDTO book = bookSearchService.searchBooks("시", 1, 10).books().getFirst();
+    Book book = bookSearchService.searchBooks("시", 1, 10).books().getFirst();
 
-    assertThat(book.bookname()).isEqualTo("시·소설");
-    assertThat(book.authors()).isEqualTo("A&B,C");
+    assertThat(book.title()).isEqualTo("시·소설");
+    assertThat(book.author()).isEqualTo("A&B, C");
   }
 
   /** 실제 설정으로 만든 클라이언트에서 네트워크 호출만 준비한 응답으로 바꾼다. */

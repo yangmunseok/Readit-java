@@ -3,7 +3,7 @@ package org.spring.createa.demoproject.web;
 import java.util.List;
 import java.util.NoSuchElementException;
 import org.spring.createa.demoproject.Isbn13;
-import org.spring.createa.demoproject.book.BookResponse;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.history.ViewHistoryService;
 import org.spring.createa.demoproject.user.CurrentUser;
@@ -30,10 +30,10 @@ public class BookPageApiController {
   }
 
   @GetMapping("/api/books/{isbn13}")
-  BookResponse book(@PathVariable @Isbn13 String isbn13, @CurrentUser UserSummary user) {
-    BookResponse book;
+  Book book(@PathVariable @Isbn13 String isbn13, @CurrentUser UserSummary user) {
+    Book book;
     try {
-      book = BookResponse.from(bookSearchService.findBookByIsbn(isbn13));
+      book = bookSearchService.findBookByIsbn(isbn13);
     } catch (NoSuchElementException e) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "책을 찾을 수 없습니다.");
     }
@@ -44,7 +44,7 @@ public class BookPageApiController {
   }
 
   @GetMapping("/api/recommendations")
-  List<BookResponse> recommendations(@CurrentUser UserSummary user) {
-    return recommendationService.recommendFor(user.id()).stream().map(BookResponse::from).toList();
+  List<Book> recommendations(@CurrentUser UserSummary user) {
+    return recommendationService.recommendFor(user.id());
   }
 }

@@ -5,7 +5,7 @@ import com.github.benmanes.caffeine.cache.LoadingCache;
 import java.time.Duration;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.Category;
 import org.spring.createa.demoproject.book.PopularBookService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Configuration;
 public class CacheConfig {
 
   @Bean
-  LoadingCache<Category, List<BookDTO>> popularBookCache(
+  LoadingCache<Category, List<Book>> popularBookCache(
       @Autowired PopularBookProvider popularBookProvider) {
     return Caffeine
         .newBuilder()

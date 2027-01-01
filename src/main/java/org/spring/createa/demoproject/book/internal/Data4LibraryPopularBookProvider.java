@@ -1,7 +1,7 @@
 package org.spring.createa.demoproject.book.internal;
 
 import java.util.List;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.Category;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -24,8 +24,7 @@ public class Data4LibraryPopularBookProvider implements PopularBookProvider {
   }
 
   @Override
-  public List<BookDTO> getPopularBooks(Category category) {
-    return data4LibraryServiceApi.getPopularBooks(100, category.getKdc(), authKey, format)
-        .response().docs().stream().map(doc -> doc.doc().toBook()).toList();
+  public List<Book> getPopularBooks(Category category) {
+    return data4LibraryServiceApi.getPopularBooks(100, category.getKdc(), authKey, format).books();
   }
 }

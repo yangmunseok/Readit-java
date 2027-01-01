@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book;
+package org.spring.createa.demoproject.book.internal;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

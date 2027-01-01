@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookRecommendationService;
 import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
@@ -55,7 +55,7 @@ class RecommendationTest {
     writer = userRepository.save(new User("writer@mail.com", "글쓴이", "USER", "local", "pass"));
     reader = userRepository.save(new User("reader@mail.com", "독자", "USER", "local", "pass"));
 
-    BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
+    Book book = new Book(ISBN, "아몬드", null, "손원평", "창비", "2017", "설명",
         "https://example.com/book.jpg", 1);
     when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(book);
   }
