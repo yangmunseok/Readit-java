@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book;
+package org.spring.createa.demoproject.book.internal.popular;
 
 import lombok.Getter;
 

@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.comment;
+package org.spring.createa.demoproject.comment.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -14,8 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.spring.createa.demoproject.ModuleTest;
-import org.spring.createa.demoproject.comment.internal.Comment;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
 import org.spring.createa.demoproject.user.UserQueryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;

@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.user;
+package org.spring.createa.demoproject.user.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -11,11 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.ModuleTest;
-import org.spring.createa.demoproject.user.internal.CustomOidcUserService;
-import org.spring.createa.demoproject.user.internal.User;
-import org.spring.createa.demoproject.user.internal.UserPrincipal;
-import org.spring.createa.demoproject.user.internal.UserRepository;
-import org.spring.createa.demoproject.user.internal.UserService;
+import org.spring.createa.demoproject.user.UserSummary;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;

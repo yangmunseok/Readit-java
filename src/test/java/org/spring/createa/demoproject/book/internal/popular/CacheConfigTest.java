@@ -8,8 +8,6 @@ import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.book.Category;
-import org.spring.createa.demoproject.book.PopularBookService;
 import org.springframework.web.client.ResourceAccessException;
 
 class CacheConfigTest {

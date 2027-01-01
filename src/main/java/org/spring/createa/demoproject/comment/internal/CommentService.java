@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.comment;
+package org.spring.createa.demoproject.comment.internal;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import org.spring.createa.demoproject.comment.internal.Comment;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
 import org.spring.createa.demoproject.user.UserQueryService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +13,7 @@ import org.springframework.validation.annotation.Validated;
 
 @Service
 @Validated
-public class CommentService {
+class CommentService {
 
   private static final String UNKNOWN_USER = "알 수 없음";
 

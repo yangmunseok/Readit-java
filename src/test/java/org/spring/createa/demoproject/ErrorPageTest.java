@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.spring.createa.demoproject.user.internal.UserService;
+import org.spring.createa.demoproject.user.internal.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -37,7 +37,7 @@ class ErrorPageTest {
   @Autowired
   JsonMapper jsonMapper;
   @MockitoBean
-  UserService userService;
+  UserRepository userRepository;
 
   HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
 
@@ -58,7 +58,7 @@ class ErrorPageTest {
   @ValueSource(strings = {"text/html", "application/json"})
   @DisplayName("로그인하지 않은 요청이 서버 오류로 실패해도 로그인 화면으로 보내지 않고 500으로 답한다")
   void serverError(String accept) throws Exception {
-    when(userService.register(any())).thenThrow(new IllegalStateException("비밀 정보"));
+    when(userRepository.save(any())).thenThrow(new IllegalStateException("비밀 정보"));
 
     var response = signup(accept);
 

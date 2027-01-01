@@ -1,7 +1,7 @@
 /**
- * 사용자가 조회한 책 기록. 다른 모듈에 의존하지 않는다.
+ * 사용자가 조회한 책 기록. {@code book}의 이벤트를 받아 남긴다.
  */
-@ApplicationModule(allowedDependencies = {})
+@ApplicationModule(allowedDependencies = {"book"})
 package org.spring.createa.demoproject.history;
 
 import org.springframework.modulith.ApplicationModule;

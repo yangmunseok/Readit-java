@@ -1,15 +1,13 @@
 package org.spring.createa.demoproject.book.internal;
 
 import java.util.List;
-import org.spring.createa.demoproject.book.Library;
-import org.spring.createa.demoproject.book.LibraryService;
 import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
 import org.spring.createa.demoproject.book.internal.client.data4library.SearchLibrariesResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
-public class LibraryServiceImpl implements LibraryService {
+class LibraryServiceImpl implements LibraryService {
 
   private final Data4LibraryServiceApi data4LibraryServiceApi;
   private final String authKey;

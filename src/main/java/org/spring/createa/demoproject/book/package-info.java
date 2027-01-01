@@ -1,7 +1,7 @@
 /**
- * 도서 검색, 랭킹, 추천, 소장 도서관. 다른 모듈에 의존하지 않는다.
+ * 도서 검색, 랭킹, 추천, 소장 도서관. 로그인한 사용자가 책을 조회하면 {@link BookViewed}를 발행한다.
  */
-@ApplicationModule(allowedDependencies = {})
+@ApplicationModule(allowedDependencies = {"user"})
 package org.spring.createa.demoproject.book;
 
 import org.springframework.modulith.ApplicationModule;

@@ -13,8 +13,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.ModuleTest;
+import org.spring.createa.demoproject.book.BookViewed;
 import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 @ModuleTest
@@ -24,6 +27,8 @@ class ViewHistoryServiceTest {
   ViewHistoryService viewHistoryService;
   @Autowired
   ViewedBookRepository viewedBookRepository;
+  @Autowired
+  ApplicationEventPublisher eventPublisher;
 
   @BeforeEach
   void init() {
@@ -68,6 +73,25 @@ class ViewHistoryServiceTest {
     when(repository.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("duplicate"));
 
     assertThatCode(() -> new ViewHistoryService(repository).record(1, "A"))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  @DisplayName("책을 조회했다는 이벤트를 받으면 기록한다")
+  void recordsViewedBook() {
+    eventPublisher.publishEvent(new BookViewed(1, "A"));
+
+    assertThat(viewHistoryService.findRecentIsbns(1)).containsExactly("A");
+  }
+
+  @Test
+  @DisplayName("기록하지 못해도 이벤트를 발행한 쪽에 오류를 넘기지 않는다")
+  void ignoresFailure() {
+    ViewedBookRepository repository = mock(ViewedBookRepository.class);
+    when(repository.findByUserIdAndIsbn13(anyInt(), any()))
+        .thenThrow(new DataAccessResourceFailureException("DB"));
+
+    assertThatCode(() -> new ViewHistoryService(repository).on(new BookViewed(1, "A")))
         .doesNotThrowAnyException();
   }
 }

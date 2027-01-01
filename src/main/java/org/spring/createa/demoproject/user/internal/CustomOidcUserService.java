@@ -8,7 +8,7 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
 @Service
-public class CustomOidcUserService extends OidcUserService {
+class CustomOidcUserService extends OidcUserService {
 
   static final String EMAIL_REQUIRED = "email_required";
   static final String EMAIL_IN_USE = "email_in_use";

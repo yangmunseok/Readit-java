@@ -1,14 +1,13 @@
 package org.spring.createa.demoproject;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
-import org.spring.createa.demoproject.user.internal.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -25,12 +24,6 @@ public class ReaditTests {
   MockMvcTester mvc;
 
   @Autowired
-  BookSearchService bookSearchService;
-
-  @Autowired
-  UserService userService;
-
-  @Autowired
   UserRepository userRepository;
   @Autowired
   CommentRepository commentRepository;
@@ -41,12 +34,12 @@ public class ReaditTests {
   void init() {
     commentRepository.deleteAll();
     userRepository.deleteAll();
-    userService.register(user);
+    userRepository.save(user);
   }
 
   @Test
   void testNaverApi() {
-    bookSearchService.searchBooks("아몬드", null, null);
+    assertThat(mvc.get().uri("/api/books").param("query", "아몬드")).hasStatusOk();
   }
 
   @Test

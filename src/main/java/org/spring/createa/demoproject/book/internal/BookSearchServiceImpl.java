@@ -2,8 +2,6 @@ package org.spring.createa.demoproject.book.internal;
 
 import java.util.Optional;
 import org.spring.createa.demoproject.book.Book;
-import org.spring.createa.demoproject.book.BookSearchResult;
-import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
 import org.spring.createa.demoproject.book.internal.client.kakao.KakaoBookSearchApi;
 import org.spring.createa.demoproject.book.internal.client.kakao.KakaoSearchBookResponse;
@@ -12,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 /** 검색은 카카오, 책 한 권의 정보는 도서관 정보나루에서 가져온다. */
 @Service
-public class BookSearchServiceImpl implements BookSearchService {
+class BookSearchServiceImpl implements BookSearchService {
 
   // 카카오 도서 검색 API가 허용하는 마지막 페이지
   private static final int KAKAO_MAX_PAGE = 50;

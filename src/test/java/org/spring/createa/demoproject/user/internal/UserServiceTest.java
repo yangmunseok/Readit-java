@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.user;
+package org.spring.createa.demoproject.user.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,10 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.spring.createa.demoproject.ModuleTest;
-import org.spring.createa.demoproject.user.internal.DuplicateUserException;
-import org.spring.createa.demoproject.user.internal.User;
-import org.spring.createa.demoproject.user.internal.UserRepository;
-import org.spring.createa.demoproject.user.internal.UserService;
+import org.spring.createa.demoproject.user.UserQueryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -63,26 +60,6 @@ public class UserServiceTest {
     User dbUser = userRepository.findUserByName("name");
 
     assertThat(dbUser).usingRecursiveAssertion().ignoringFields("password").isEqualTo(user);
-  }
-
-  @Test
-  void testFindByEmailAndProvider() {
-    when(passwordEncoder.encode("pass")).thenReturn("encoded");
-
-    userService.register(user);
-
-    User dbUser = userService.findByEmailAndProvider("tester@mail.com", "local");
-    assertThat(dbUser).usingRecursiveAssertion().ignoringFields("password").isEqualTo(user);
-  }
-
-  @Test
-  void userSavedNotNull() {
-    when(passwordEncoder.encode("pass")).thenReturn("encoded");
-
-    userService.register(user);
-
-    User dbUser = userService.findByEmailAndProvider("tester@mail.com", "google");
-    assertThat(dbUser).isNull();
   }
 
   @Test()

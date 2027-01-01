@@ -6,7 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UserService {
+class UserService {
 
   private static final String DEFAULT_NAME = "독자";
 
@@ -32,7 +32,7 @@ public class UserService {
 
   /** 소셜 계정으로 로그인한 회원을 찾고, 처음이면 가입시킨다. */
   public User findOrRegisterSocialUser(String email, String name, String provider) {
-    User user = findByEmailAndProvider(email, provider);
+    User user = userRepository.findUserByEmailAndProvider(email, provider);
     if (user == null) {
       return register(new User(email, availableName(name), "USER", provider, null));
     }
@@ -59,9 +59,4 @@ public class UserService {
       }
     }
   }
-
-  public User findByEmailAndProvider(String email, String provider) {
-    return userRepository.findUserByEmailAndProvider(email, provider);
-  }
-
 }
