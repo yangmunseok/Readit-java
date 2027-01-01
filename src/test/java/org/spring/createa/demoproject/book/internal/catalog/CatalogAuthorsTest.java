@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book;
+package org.spring.createa.demoproject.book.internal.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

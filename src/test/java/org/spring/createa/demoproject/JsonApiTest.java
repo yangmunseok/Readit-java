@@ -9,18 +9,21 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
+import org.spring.createa.demoproject.book.BookRecommendationService;
 import org.spring.createa.demoproject.book.BookSearchResult;
+import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.book.Category;
-import org.spring.createa.demoproject.book.ExternalBookService;
 import org.spring.createa.demoproject.book.Library;
+import org.spring.createa.demoproject.book.LibraryService;
+import org.spring.createa.demoproject.book.PopularBookService;
 import org.spring.createa.demoproject.comment.CommentService;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
 import org.spring.createa.demoproject.history.ViewHistoryService;
@@ -63,11 +66,17 @@ public class JsonApiTest {
   @Autowired
   UserRepository userRepository;
   @MockitoBean
-  ExternalBookService externalBookService;
+  BookRecommendationService bookRecommendationService;
+  @MockitoBean
+  BookSearchService bookSearchService;
+  @MockitoBean
+  LibraryService libraryService;
+  @MockitoBean
+  PopularBookService popularBookService;
 
   User me;
   User other;
-  BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
+  Book book = new Book(ISBN, "아몬드", null, "손원평", "창비", "2017", "설명",
         "https://example.com/book.jpg", 1);
 
   @BeforeEach
@@ -77,7 +86,7 @@ public class JsonApiTest {
     userRepository.deleteAll();
     me = userRepository.save(new User("me@mail.com", "나", "USER", "local", "secret-hash"));
     other = userRepository.save(new User("other@mail.com", "남", "USER", "local", "secret-hash"));
-    when(externalBookService.findBookByIsbn(ISBN)).thenReturn(book);
+    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(Optional.of(book));
   }
 
   @ParameterizedTest
@@ -94,7 +103,7 @@ public class JsonApiTest {
   @Test
   @DisplayName("로그인하지 않아도 책을 찾아볼 수 있고, 조회 기록은 남지 않는다")
   void anonymousBooks() {
-    when(externalBookService.searchBooks("a", 1, 20))
+    when(bookSearchService.searchBooks("a", 1, 20))
         .thenReturn(new BookSearchResult(List.of(book), 1));
 
     for (String uri : List.of("/api/books?query=a", "/api/books/popular", "/api/books/categories",
@@ -146,7 +155,7 @@ public class JsonApiTest {
   @Test
   @DisplayName("도서 검색 결과와 전체 페이지 수를 돌려준다")
   void search() {
-    when(externalBookService.searchBooks("아몬드", 2, 10))
+    when(bookSearchService.searchBooks("아몬드", 2, 10))
         .thenReturn(new BookSearchResult(List.of(book), 3));
 
     assertThat(get("/api/books?query=아몬드&page=2&size=10")).hasStatusOk().bodyJson()
@@ -168,7 +177,7 @@ public class JsonApiTest {
   @Test
   @DisplayName("분야 코드로 인기 도서를 조회한다")
   void popular() {
-    when(externalBookService.getTop100LoanedBooks(Category.LITERATURE)).thenReturn(List.of(book));
+    when(popularBookService.getPopularBooks(Category.LITERATURE)).thenReturn(List.of(book));
 
     assertThat(get("/api/books/categories")).bodyJson()
         .extractingPath("$[?(@.code=='LITERATURE')].name").asArray().containsExactly("문학");
@@ -179,7 +188,7 @@ public class JsonApiTest {
   @Test
   @DisplayName("소장 도서관을 조회한다")
   void libraries() {
-    when(externalBookService.findOwnerLibraries(ISBN, "11", "11010")).thenReturn(
+    when(libraryService.findOwnerLibraries(ISBN, "11", "11010")).thenReturn(
         List.of(new Library("도서관", "주소", "02", "https://example.com", "9-18", "월")));
 
     assertThat(get("/api/books/" + ISBN + "/libraries?region=11&dtlRegion=11010")).hasStatusOk()
@@ -189,7 +198,7 @@ public class JsonApiTest {
   @Test
   @DisplayName("책을 조회하면 기록되고 추천에 쓰인다")
   void detailAndRecommendations() {
-    when(externalBookService.getRecommendations(ISBN)).thenReturn(List.of(book));
+    when(bookRecommendationService.recommendBooks(List.of(ISBN))).thenReturn(List.of(book));
 
     assertThat(get("/api/books/" + ISBN)).hasStatusOk().bodyJson()
         .extractingPath("$.title").isEqualTo("아몬드");
@@ -201,8 +210,8 @@ public class JsonApiTest {
   @Test
   @DisplayName("없는 책은 404, 외부 API 장애는 502이고 기록되지 않는다")
   void detailFailures() {
-    when(externalBookService.findBookByIsbn("9780000000000")).thenThrow(new NoSuchElementException());
-    when(externalBookService.findBookByIsbn("9780000000001")).thenThrow(new RestClientException("down"));
+    when(bookSearchService.findBookByIsbn("9780000000000")).thenReturn(Optional.empty());
+    when(bookSearchService.findBookByIsbn("9780000000001")).thenThrow(new RestClientException("down"));
 
     assertThat(get("/api/books/9780000000000")).hasStatus(404);
     assertThat(get("/api/books/9780000000001")).hasStatus(502);
@@ -222,8 +231,8 @@ public class JsonApiTest {
     assertThat(send(HttpMethod.POST, "/api/comments", comment("재밌네요", 3).replace(ISBN, isbn)))
         .hasStatus(400).bodyJson().extractingPath("$.detail").isEqualTo(message);
 
-    verify(externalBookService, never()).findBookByIsbn(any());
-    verify(externalBookService, never()).findOwnerLibraries(any(), any(), any());
+    verify(bookSearchService, never()).findBookByIsbn(any());
+    verify(libraryService, never()).findOwnerLibraries(any(), any(), any());
   }
 
   @Test

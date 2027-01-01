@@ -43,8 +43,8 @@ loads: export it or use the IDE run configuration.
 - `SPRING_PROFILES_ACTIVE` selects the profile; do not set `spring.profiles.active` in a properties file. Without it the
   app uses `dev` (MySQL). The `Dockerfile` sets `prod` (PostgreSQL). Schema comes from `ddl-auto=update`; there are no
   migrations.
-- Spring context tests need `@ActiveProfiles("test")`. It selects `CSVBookRankingProvider` (CSV files in
-  `src/test/resources/csv`) over the API-backed `BookRankingProviderImpl`.
+- Spring context tests need `@ActiveProfiles("test")`. It selects `CSVPopularBookProvider` (CSV files in
+  `src/test/resources/csv`) over the API-backed `Data4LibraryPopularBookProvider`.
 - `src/test/resources/application.properties` configures H2 and replaces the main file rather than merging with it, so
   new properties must be added to both.
 
@@ -68,23 +68,30 @@ several modules, compose it in `web` instead of making the modules call each oth
 Planned: a `price` module that crawls bookstore pages for the lowest price. It should take an `isbn13`, depend on no other
 module, and be combined with book details in `web`.
 
-**Book data is not stored locally.** Books come from external APIs as `BookDTO`, and only `User`, `Comment` and
-`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `book.Category` maps Korean
-ranking labels to KDC codes.
+**Book data is not stored locally.** Books come from external APIs as `Book`, and only `User`, `Comment` and
+`ViewedBook` are persisted. They reference books by `isbn13` string, with no foreign key. `book.Category` holds the
+Korean category labels; `Data4LibraryPopularBookProvider` maps them to KDC codes.
 
 **External APIs** are declarative `@HttpExchange` interfaces registered in `HttpClientConfig` through
-`@ImportHttpServices`. `ExternalBookServiceImpl` is the facade over them:
+`@ImportHttpServices`. The public interfaces of `book` are split by what the
+caller needs, not by provider, so a source can change without touching callers:
 
-- Kakao: book search.
-- Data4Library (도서관 정보나루): book details, recommendations, libraries holding a book, popular loans.
+- `BookSearchService`: search (Kakao) and details of one book (Data4Library, 도서관 정보나루).
+- `LibraryService`: libraries holding a book (Data4Library).
+- `BookRecommendationService`: books similar to the given ones (Data4Library). `web.RecommendationService` feeds it the
+  user's history.
+- `PopularBookService`: popular books per category. The criterion belongs to the `PopularBookProvider`, currently the 100
+  most loaned books (Data4Library); the React pages describe that criterion and show `ranking`.
 
-Response records in `book.internal` convert each API's shape to `BookDTO`. Data4Library sends HTML-escaped text (`&lt;`,
+Response records in `book.internal` convert each API's shape to `Book`, whose fields are ready to show;
+keep an API's own field names inside `book.internal.client`, which has one package per provider. All Data4Library endpoints share `Data4LibraryBook`. Data4Library sends HTML-escaped text (`&lt;`,
 `&middot;`); the client's JSON converter unescapes every string (`HtmlUnescapingDeserializer`), so do not unescape again.
-Its `bookname` joins title, subtitle and English title with library punctuation; show `BookDTO.title()` and `subtitle()`
-(`CatalogTitle`), never `bookname`. `title()` also appends the volume number, which tells the books of a series apart. Likewise show `author()` (`CatalogAuthors`), never `authors`.
+Its `bookname` joins title, subtitle and English title with library punctuation, which `CatalogTitle` splits;
+`Data4LibraryBook` also appends the volume number, which tells the books of a series apart. `CatalogAuthors` unifies how
+libraries write `authors`.
 
-**Ranking cache:** `getTop100LoanedBooks` reads the Caffeine `LoadingCache<Category, List<BookDTO>>` bean in
-`CacheConfig`, which loads through `BookRankingProvider`. A `CommandLineRunner` fills every category at startup; one that
+**Popular books cache:** `PopularBookServiceImpl` reads the Caffeine `LoadingCache<Category, List<Book>>` bean in
+`book.internal.popular`, which loads through `PopularBookProvider`. A `CommandLineRunner` fills every category at startup; one that
 fails is logged and loaded again on first use. Search results are not cached.
 
 **Authentication:** form login and OIDC (Google, Kakao) both produce a `UserPrincipal` wrapping the `User` entity.
@@ -115,7 +122,8 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - Errors are `ProblemDetail` JSON, whose `detail` is a Korean message for the user where the app sets one
   (`ApiExceptionHandler`, which applies only to `@RestController`).
 - Take ISBNs as `@Isbn13 String`, which rejects anything but 13 digits before an external API is called.
-- Return `BookResponse`, `CommentView` or `UserSummary`, never an entity or `BookDTO`.
+- Return `Book`, `CommentView` or `UserSummary`, never an entity or a type from `book.internal`. The fields of `Book` are the JSON
+  the React front end reads.
 
 **React front end:** to add a page, add its route in `frontend/src/App.tsx` and forward the same URL in `web.SpaController`.
 

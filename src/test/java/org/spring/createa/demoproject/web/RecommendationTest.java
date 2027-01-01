@@ -6,11 +6,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.book.BookDTO;
-import org.spring.createa.demoproject.book.ExternalBookService;
+import org.spring.createa.demoproject.book.Book;
+import org.spring.createa.demoproject.book.BookRecommendationService;
+import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
@@ -39,7 +42,9 @@ class RecommendationTest {
   @Autowired
   ViewedBookRepository viewedBookRepository;
   @MockitoBean
-  ExternalBookService externalBookService;
+  BookRecommendationService bookRecommendationService;
+  @MockitoBean
+  BookSearchService bookSearchService;
 
   User writer;
   User reader;
@@ -51,9 +56,9 @@ class RecommendationTest {
     writer = userRepository.save(new User("writer@mail.com", "글쓴이", "USER", "local", "pass"));
     reader = userRepository.save(new User("reader@mail.com", "독자", "USER", "local", "pass"));
 
-    BookDTO book = new BookDTO("아몬드", "손원평", "창비", "2017", ISBN, null, "설명",
+    Book book = new Book(ISBN, "아몬드", null, "손원평", "창비", "2017", "설명",
         "https://example.com/book.jpg", 1);
-    when(externalBookService.findBookByIsbn(ISBN)).thenReturn(book);
+    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(Optional.of(book));
   }
 
   @Test
@@ -62,16 +67,16 @@ class RecommendationTest {
     assertThat(mvc.get().uri("/api/books/" + ISBN).with(user(principal(reader)))).hasStatusOk();
 
     assertThat(recommendations(reader, new MockHttpSession())).hasStatusOk();
-    verify(externalBookService).getRecommendations(ISBN);
+    verify(bookRecommendationService).recommendBooks(List.of(ISBN));
 
     assertThat(recommendations(writer, new MockHttpSession())).hasStatusOk();
-    verify(externalBookService).getRecommendations("");
+    verify(bookRecommendationService).recommendBooks(List.of());
   }
 
   @Test
   @DisplayName("추천 API가 실패하면 빈 목록을 돌려준다")
   void emptyWhenRecommendationFails() {
-    when(externalBookService.getRecommendations(any())).thenThrow(new RestClientException("down"));
+    when(bookRecommendationService.recommendBooks(any())).thenThrow(new RestClientException("down"));
 
     assertThat(recommendations(reader, new MockHttpSession())).hasStatusOk()
         .bodyJson().isStrictlyEqualTo("[]");

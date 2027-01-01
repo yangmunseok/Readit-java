@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book.internal;
+package org.spring.createa.demoproject.book.internal.popular;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -7,21 +7,22 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import org.spring.createa.demoproject.book.BookDTO;
+import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.Category;
+import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryBook;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
 @Profile("test")
-public class CSVBookRankingProvider implements BookRankingProvider {
+public class CSVPopularBookProvider implements PopularBookProvider {
 
 
   private static final String DEFAULT_BOOK_IMAGE_URL =
       "https://image.aladin.co.kr/product/24512/70/cover/k392630952_1.jpg";
 
   @Override
-  public List<BookDTO> getTop100LoanedBooks(Category category) {
+  public List<Book> getPopularBooks(Category category) {
     String resourcePath = "csv/BestLoanList_" + category.getValue() + ".csv";
     InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourcePath);
     if (inputStream == null) {
@@ -36,8 +37,8 @@ public class CSVBookRankingProvider implements BookRankingProvider {
     }
   }
 
-  private List<BookDTO> readBooks(BufferedReader reader) throws IOException {
-    List<BookDTO> books = new ArrayList<>();
+  private List<Book> readBooks(BufferedReader reader) throws IOException {
+    List<Book> books = new ArrayList<>();
     boolean dataSection = false;
     String line;
     while ((line = reader.readLine()) != null) {
@@ -49,9 +50,9 @@ public class CSVBookRankingProvider implements BookRankingProvider {
       if (columns.size() < 9 || columns.get(0).isBlank()) {
         continue;
       }
-      books.add(new BookDTO(
+      books.add(new Data4LibraryBook(
           columns.get(1), columns.get(2), columns.get(3), columns.get(4), columns.get(6),
-          columns.get(5), null, DEFAULT_BOOK_IMAGE_URL, Integer.parseInt(columns.get(0))));
+          columns.get(5), null, DEFAULT_BOOK_IMAGE_URL, Integer.parseInt(columns.get(0))).toBook());
     }
     return books;
   }

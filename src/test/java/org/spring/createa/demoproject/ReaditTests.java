@@ -4,7 +4,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.book.ExternalBookService;
+import org.spring.createa.demoproject.book.BookSearchService;
 import org.spring.createa.demoproject.comment.internal.CommentRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
@@ -25,7 +25,7 @@ public class ReaditTests {
   MockMvcTester mvc;
 
   @Autowired
-  ExternalBookService externalBookService;
+  BookSearchService bookSearchService;
 
   @Autowired
   UserService userService;
@@ -46,7 +46,7 @@ public class ReaditTests {
 
   @Test
   void testNaverApi() {
-    externalBookService.searchBooks("아몬드", null, null);
+    bookSearchService.searchBooks("아몬드", null, null);
   }
 
   @Test

@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.book;
+package org.spring.createa.demoproject.book.internal.catalog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * <p>{@code 글: 고희정 ;그림: 조승연}, {@code 고희정 글 ;조승연 그림}, {@code 고희정 (글), 조승연 (그림)}을 모두 읽는다.
  * 역할을 알 수 없는 사람은 이름만 남긴다.
  */
-final class CatalogAuthors {
+public final class CatalogAuthors {
 
   /** 뜻이 같은 역할은 한 가지로 적는다. */
   private static final Map<String, String> SAME_ROLES = Map.ofEntries(
@@ -33,7 +33,7 @@ final class CatalogAuthors {
   private CatalogAuthors() {
   }
 
-  static String format(String text) {
+  public static String format(String text) {
     if (text == null) {
       return null;
     }
