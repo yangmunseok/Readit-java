@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject;
+package org.spring.createa.demoproject.common;
 
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;

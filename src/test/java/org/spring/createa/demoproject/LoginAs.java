@@ -2,6 +2,8 @@ package org.spring.createa.demoproject;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
+import org.spring.createa.demoproject.common.LoginUserId;
+import org.spring.createa.demoproject.common.LoginUserName;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 

@@ -43,7 +43,7 @@ loads: export it or use the IDE run configuration.
 - `SPRING_PROFILES_ACTIVE` selects the profile; do not set `spring.profiles.active` in a properties file. Without it the
   app uses `dev` (MySQL). The `Dockerfile` sets `prod` (PostgreSQL). Schema comes from `ddl-auto=update`; there are no
   migrations.
-- Tests of one module live in its package and use `@ModuleTest`, which starts only that module (Spring Modulith's
+- Tests of one module live in its package and use `@ModuleTest`, which starts only that module and `common` (Spring Modulith's
   `@ApplicationModuleTest`). Replace beans of other modules with `@MockitoBean`, never use their `internal` package, and
   log in with `LoginAs.loginAs(id, nickname)`. `SecurityConfig` belongs to `user`, so elsewhere Spring Boot's default security
   applies: test access rules, and behaviour that needs several modules, in `AppIntegrationTest` in the root package. Tests
@@ -64,6 +64,9 @@ loads: export it or use the IDE run configuration.
   `comments`.
 - `recommendation`: records which books each user viewed and recommends from the latest 10. Depends on `catalog` only and has no
   public API.
+- `common`: annotations for controllers (`@Isbn13`, `@LoginUserId`), API error handling and the HTTP client setup. A shared
+  module (`@Modulithic` on `Readit`): every module may use it without declaring it, and module tests always start it. Keep
+  business code and events out.
 - `web`: the addresses of the React pages and the error page. Depends on no other module, and no module may depend on it.
 
 `ModularityTest` enforces these rules with Spring Modulith. Each module declares the modules it may use in its
@@ -85,7 +88,7 @@ module, and serve its own endpoint for the book page.
 Korean category labels; `Data4LibraryPopularBookProvider` maps them to KDC codes.
 
 **External APIs** are declarative `@HttpExchange` interfaces registered by the module that uses them through
-`@ImportHttpServices`; `HttpClientConfig` in the root package configures them all. The services are split by what the
+`@ImportHttpServices`; `common.HttpClientConfig` configures them all. The services are split by what the
 caller needs, not by provider, so a source can change without touching callers:
 
 - `BookSearchService`: search (Kakao) and details of one book (Data4Library, 도서관 정보나루).
@@ -116,7 +119,7 @@ the public `/api/**` endpoints, so a new one needs a login by default. Everythin
 user data there.
 
 **The logged-in user:** the `User` entity (password hash, email) stays inside `user.internal`. Controllers take
-`@LoginUserId int userId`, or `Integer` on public endpoints, where it is null without a login. It lives in the root package and reads only
+`@LoginUserId int userId`, or `Integer` on public endpoints, where it is null without a login. It lives in `common` and reads only
 the id of the principal, so a module needs no dependency on `user` for it. `@LoginUserName` gives the nickname; never use `Principal.getName()`,
 which is the provider's account id after an OIDC login. Pass the id on to services; do not read
 `SecurityContextHolder` there. Do not bind request data to an entity or to anything

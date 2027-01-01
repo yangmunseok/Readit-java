@@ -1,8 +1,8 @@
 package org.spring.createa.demoproject.recommendation.internal;
 
 import java.util.List;
-import org.spring.createa.demoproject.LoginUserId;
 import org.spring.createa.demoproject.catalog.Book;
+import org.spring.createa.demoproject.common.LoginUserId;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 

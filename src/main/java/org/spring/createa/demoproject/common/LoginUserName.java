@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject;
+package org.spring.createa.demoproject.common;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
