@@ -5,7 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.spring.createa.demoproject.user.LoginAs.loginAs;
+import static org.spring.createa.demoproject.LoginAs.loginAs;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,6 +123,6 @@ class BookApiTest {
   }
 
   private MvcTestResult get(String uri) {
-    return mvc.get().uri(uri).with(loginAs(USER_ID, "독자")).exchange();
+    return mvc.get().uri(uri).with(loginAs(USER_ID)).exchange();
   }
 }

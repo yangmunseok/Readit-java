@@ -6,7 +6,6 @@ import java.util.Map;
 import lombok.Builder;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
-import org.spring.createa.demoproject.user.UserSummary;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -23,6 +22,11 @@ public class UserPrincipal implements UserDetails, OidcUser {
   private OidcUserInfo oidcUserInfo;
   private OidcIdToken oidcIdToken;
   private String name;
+
+  /** {@link org.spring.createa.demoproject.LoginUserId}가 읽는다. */
+  public int getId() {
+    return user.getId();
+  }
 
   public UserSummary getSummary() {
     return new UserSummary(user.getId(), user.getName());

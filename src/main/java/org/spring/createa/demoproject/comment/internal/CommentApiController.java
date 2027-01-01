@@ -9,8 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.spring.createa.demoproject.Isbn13;
-import org.spring.createa.demoproject.user.CurrentUser;
-import org.spring.createa.demoproject.user.UserSummary;
+import org.spring.createa.demoproject.LoginUserId;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -36,34 +35,34 @@ public class CommentApiController {
   }
 
   @GetMapping
-  List<CommentView> list(@RequestParam @Isbn13 String isbn13, @CurrentUser UserSummary user) {
-    return commentService.findCommentsByIsbn13(isbn13, user == null ? null : user.id());
+  List<CommentView> list(@RequestParam @Isbn13 String isbn13, @LoginUserId Integer userId) {
+    return commentService.findCommentsByIsbn13(isbn13, userId);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  CommentView create(@RequestBody @Valid CreateRequest body, @CurrentUser UserSummary user) {
-    return commentService.addComment(body.isbn13(), body.content(), body.score(), user.id());
+  CommentView create(@RequestBody @Valid CreateRequest body, @LoginUserId int userId) {
+    return commentService.addComment(body.isbn13(), body.content(), body.score(), userId);
   }
 
   /** 보내지 않은 항목은 바꾸지 않는다. */
   @PatchMapping("/{id}")
   CommentView update(@PathVariable int id, @RequestBody @Valid UpdateRequest body,
-      @CurrentUser UserSummary user) {
-    return commentService.patchComment(id, body.content(), body.score(), user.id());
+      @LoginUserId int userId) {
+    return commentService.patchComment(id, body.content(), body.score(), userId);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  void delete(@PathVariable int id, @CurrentUser UserSummary user) {
-    commentService.deleteCommentById(id, user.id());
+  void delete(@PathVariable int id, @LoginUserId int userId) {
+    commentService.deleteCommentById(id, userId);
   }
 
   /** 좋아요를 누르거나, 이미 눌렀으면 취소한다. */
   @PostMapping("/{id}/like")
-  CommentView toggleLike(@PathVariable int id, @CurrentUser UserSummary user) {
-    commentService.likeOrUnlikeComment(id, user.id());
-    return commentService.findCommentById(id, user.id());
+  CommentView toggleLike(@PathVariable int id, @LoginUserId int userId) {
+    commentService.likeOrUnlikeComment(id, userId);
+    return commentService.findCommentById(id, userId);
   }
 
   @ExceptionHandler

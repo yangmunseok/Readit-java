@@ -45,7 +45,7 @@ loads: export it or use the IDE run configuration.
   migrations.
 - Tests of one module live in its package and use `@ModuleTest`, which starts only that module (Spring Modulith's
   `@ApplicationModuleTest`). Replace beans of other modules with `@MockitoBean`, never use their `internal` package, and
-  log in with `LoginAs.loginAs(id, name)`. `SecurityConfig` belongs to `user`, so elsewhere Spring Boot's default security
+  log in with `LoginAs.loginAs(id)`. `SecurityConfig` belongs to `user`, so elsewhere Spring Boot's default security
   applies: test access rules, and behaviour that needs several modules, in `AppIntegrationTest` in the root package. Tests
   of the whole app mock the external API clients, not the services.
 - Other Spring context tests need `@ActiveProfiles("test")`; `@ModuleTest` includes it. The profile selects `CSVPopularBookProvider` (CSV files in
@@ -58,8 +58,8 @@ loads: export it or use the IDE run configuration.
 **Modules** are the direct subpackages of `org.spring.createa.demoproject`:
 
 - `user`: accounts, login and the security configuration. Depends on no other module.
-- `book`: search, details, ranking, recommendations and libraries. Depends on `user` only.
-- `comment`: reviews and likes. Depends on `user` only and has no public API.
+- `book`: search, details, ranking, recommendations and libraries. Depends on no other module.
+- `comment`: reviews and likes. Depends on `user` only, for the names of the writers, and has no public API.
 - `history`: which books each user viewed; the latest 10 feed the recommendations. Depends on `book` only, for its event.
 - `web`: endpoints that combine modules (recommendations) and the addresses of the React pages. No module may depend on it.
 
@@ -113,7 +113,9 @@ the public `/api/**` endpoints, so a new one needs a login by default. Everythin
 user data there.
 
 **The logged-in user:** the `User` entity (password hash, email) stays inside `user.internal`. Controllers take
-`@CurrentUser UserSummary user`, which holds only `id` and `name` and is null on public endpoints without a login. Do not bind request data to an entity or to anything
+`@LoginUserId int userId`, or `Integer` on public endpoints, where it is null without a login. It lives in the root package and reads only
+the id of the principal, so a module needs no dependency on `user` for it. Pass the id on to services; do not read
+`SecurityContextHolder` there. Do not bind request data to an entity or to anything
 kept in the session; `UserBindingTest` covers this, so extend it when adding handlers.
 
 - `comment` stores plain user ids and gets names from `UserQueryService`. `CommentService` returns `CommentView`, whose
@@ -131,7 +133,7 @@ serves its own `*ApiController`, and endpoints that combine modules live in `web
 - Errors are `ProblemDetail` JSON, whose `detail` is a Korean message for the user where the app sets one
   (`ApiExceptionHandler`, which applies only to `@RestController`).
 - Take ISBNs as `@Isbn13 String`, which rejects anything but 13 digits before an external API is called.
-- Return `Book`, `CommentView` or `UserSummary`, never an entity or a type from `book.internal`. The fields of `Book` are the JSON
+- Return `Book`, or a record made for the response such as `CommentView`, never an entity or a type from `book.internal.client`. The fields of `Book` are the JSON
   the React front end reads.
 
 **React front end:** to add a page, add its route in `frontend/src/App.tsx` and forward the same URL in `web.SpaController`.

@@ -3,7 +3,7 @@ package org.spring.createa.demoproject.comment.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.spring.createa.demoproject.user.LoginAs.loginAs;
+import static org.spring.createa.demoproject.LoginAs.loginAs;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import java.util.Map;
@@ -118,11 +118,11 @@ class CommentApiTest {
   }
 
   private MvcTestResult get(String uri) {
-    return mvc.get().uri(uri).with(loginAs(ME, "나")).exchange();
+    return mvc.get().uri(uri).with(loginAs(ME)).exchange();
   }
 
   private MvcTestResult send(HttpMethod method, String uri, String body) {
-    return mvc.method(method).uri(uri).with(csrf()).with(loginAs(ME, "나"))
+    return mvc.method(method).uri(uri).with(csrf()).with(loginAs(ME))
         .contentType(MediaType.APPLICATION_JSON).content(body).exchange();
   }
 
