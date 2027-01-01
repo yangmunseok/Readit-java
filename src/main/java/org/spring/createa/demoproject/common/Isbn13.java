@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject;
+package org.spring.createa.demoproject.common;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;

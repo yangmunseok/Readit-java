@@ -1,7 +1,7 @@
 package org.spring.createa.demoproject.library.internal;
 
 import java.util.List;
-import org.spring.createa.demoproject.Isbn13;
+import org.spring.createa.demoproject.common.Isbn13;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;

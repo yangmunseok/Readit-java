@@ -23,12 +23,12 @@ public class UserPrincipal implements UserDetails, OidcUser {
   private OidcIdToken oidcIdToken;
   private String name;
 
-  /** {@link org.spring.createa.demoproject.LoginUserId}가 읽는다. */
+  /** {@link org.spring.createa.demoproject.common.LoginUserId}가 읽는다. */
   public int getId() {
     return user.getId();
   }
 
-  /** {@link org.spring.createa.demoproject.LoginUserName}이 읽는다. */
+  /** {@link org.spring.createa.demoproject.common.LoginUserName}이 읽는다. */
   public String getNickname() {
     return user.getName();
   }

@@ -56,6 +56,7 @@ https://github.com/user-attachments/assets/c61ef9a4-43ab-48d8-ab61-72433dc1cab0
 - `src/main/java/.../library`: 소장 도서관 찾기 (외부 API 연동)
 - `src/main/java/.../review`: 리뷰와 좋아요
 - `src/main/java/.../recommendation`: 도서 조회 기록과 맞춤 추천
+- `src/main/java/.../common`: 여러 모듈이 함께 쓰는 도구 (애너테이션, API 오류 처리, HTTP 클라이언트 설정)
 - `src/main/java/.../web`: React 화면의 주소와 오류 화면
 - 각 모듈의 `internal` 패키지는 다른 모듈에서 사용하지 않음
 - `frontend`: React 화면
