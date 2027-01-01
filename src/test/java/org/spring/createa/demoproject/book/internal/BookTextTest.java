@@ -49,7 +49,7 @@ class BookTextTest {
         {"response": {"detail": [{"book": {"bookname": "&lt;아몬드&gt; 깊이 읽기", "authors": "A &amp; B",
           "description": "&quot;괴물&quot;이라 불린 소년&#39;s &hellip; it&apos;s"}}]}}""";
 
-    Book book = bookSearchService.findBookByIsbn("9788936434267");
+    Book book = bookSearchService.findBookByIsbn("9788936434267").orElseThrow();
 
     assertThat(book.title()).isEqualTo("<아몬드> 깊이 읽기");
     assertThat(book.author()).isEqualTo("A & B");

@@ -1,7 +1,6 @@
 package org.spring.createa.demoproject.web;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import org.spring.createa.demoproject.Isbn13;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookSearchService;
@@ -31,12 +30,8 @@ public class BookPageApiController {
 
   @GetMapping("/api/books/{isbn13}")
   Book book(@PathVariable @Isbn13 String isbn13, @CurrentUser UserSummary user) {
-    Book book;
-    try {
-      book = bookSearchService.findBookByIsbn(isbn13);
-    } catch (NoSuchElementException e) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "책을 찾을 수 없습니다.");
-    }
+    Book book = bookSearchService.findBookByIsbn(isbn13).orElseThrow(() ->
+        new ResponseStatusException(HttpStatus.NOT_FOUND, "책을 찾을 수 없습니다."));
     if (user != null) {
       viewHistoryService.record(user.id(), isbn13);
     }

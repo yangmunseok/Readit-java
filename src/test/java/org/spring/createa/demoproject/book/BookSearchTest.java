@@ -13,10 +13,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.spring.createa.demoproject.book.internal.Data4LibraryServiceApi;
 import org.spring.createa.demoproject.book.internal.KakaoBookSearchApi;
 import org.spring.createa.demoproject.book.internal.KakaoSearchBookResponse;
 import org.spring.createa.demoproject.book.internal.KakaoSearchBookResponse.Doc;
 import org.spring.createa.demoproject.book.internal.KakaoSearchBookResponse.Meta;
+import org.spring.createa.demoproject.book.internal.SearchDetailResponse;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +46,9 @@ public class BookSearchTest {
 
   @MockitoBean
   KakaoBookSearchApi kakaoBookSearchApi;
+
+  @MockitoBean
+  Data4LibraryServiceApi data4LibraryServiceApi;
 
   UserPrincipal principal = UserPrincipal.builder()
       .user(new User("tester@mail.com", "tester", "USER", "local", "pass")).name("tester").build();
@@ -77,6 +83,16 @@ public class BookSearchTest {
         """, KakaoSearchBookResponse.class);
 
     assertThat(response.meta().pageableCount()).isEqualTo(45);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"{\"response\": {\"detail\": []}}", "{\"response\": {}}", "{}"})
+  @DisplayName("정보나루에 없는 책이면 비어 있다")
+  void unknownBook(String json) {
+    when(data4LibraryServiceApi.getBookByIsbn(any(), any(), any()))
+        .thenReturn(jsonMapper.readValue(json, SearchDetailResponse.class));
+
+    assertThat(bookSearchService.findBookByIsbn("9780000000000")).isEmpty();
   }
 
   private void kakaoReturns(int pageableCount) {

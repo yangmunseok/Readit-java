@@ -9,7 +9,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -86,7 +86,7 @@ public class JsonApiTest {
     userRepository.deleteAll();
     me = userRepository.save(new User("me@mail.com", "나", "USER", "local", "secret-hash"));
     other = userRepository.save(new User("other@mail.com", "남", "USER", "local", "secret-hash"));
-    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(book);
+    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(Optional.of(book));
   }
 
   @ParameterizedTest
@@ -210,7 +210,7 @@ public class JsonApiTest {
   @Test
   @DisplayName("없는 책은 404, 외부 API 장애는 502이고 기록되지 않는다")
   void detailFailures() {
-    when(bookSearchService.findBookByIsbn("9780000000000")).thenThrow(new NoSuchElementException());
+    when(bookSearchService.findBookByIsbn("9780000000000")).thenReturn(Optional.empty());
     when(bookSearchService.findBookByIsbn("9780000000001")).thenThrow(new RestClientException("down"));
 
     assertThat(get("/api/books/9780000000000")).hasStatus(404);

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -57,7 +58,7 @@ class RecommendationTest {
 
     Book book = new Book(ISBN, "아몬드", null, "손원평", "창비", "2017", "설명",
         "https://example.com/book.jpg", 1);
-    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(book);
+    when(bookSearchService.findBookByIsbn(ISBN)).thenReturn(Optional.of(book));
   }
 
   @Test

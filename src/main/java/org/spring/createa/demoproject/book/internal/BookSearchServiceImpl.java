@@ -1,5 +1,6 @@
 package org.spring.createa.demoproject.book.internal;
 
+import java.util.Optional;
 import org.spring.createa.demoproject.book.Book;
 import org.spring.createa.demoproject.book.BookSearchResult;
 import org.spring.createa.demoproject.book.BookSearchService;
@@ -39,8 +40,8 @@ public class BookSearchServiceImpl implements BookSearchService {
   }
 
   @Override
-  public Book findBookByIsbn(String isbn13) {
+  public Optional<Book> findBookByIsbn(String isbn13) {
     return data4LibraryServiceApi.getBookByIsbn(isbn13, data4LibraryKey, "json").books()
-        .getFirst();
+        .stream().findFirst();
   }
 }
