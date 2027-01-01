@@ -111,7 +111,7 @@ public class AppIntegrationTest {
   @Test
   @DisplayName("로그인하지 않아도 리뷰를 읽을 수 있고, 내 리뷰나 좋아요로 표시되지 않는다")
   void anonymousComments() {
-    Comment written = new Comment(ISBN, "재밌네요", 5, me.getId());
+    Comment written = new Comment(ISBN, "재밌네요", 5, me.getId(), "나");
     written.setLikes(1);
     written.getLikerIds().add(me.getId());
     commentRepository.save(written);
@@ -119,6 +119,16 @@ public class AppIntegrationTest {
     assertThat(mvc.get().uri("/api/comments?isbn13=" + ISBN)).hasStatusOk().bodyJson()
         .extractingPath("$[0]").asMap().containsEntry("commenterName", "나")
         .containsEntry("likes", 1).containsEntry("mine", false).containsEntry("liked", false);
+  }
+
+  @Test
+  @DisplayName("소셜 로그인 사용자의 리뷰에는 계정 번호가 아니라 닉네임이 나온다")
+  void showsNicknameOfSocialUser() {
+    UserPrincipal social = UserPrincipal.builder().user(me).name("1234567890").build();
+
+    assertThat(mvc.post().uri("/api/comments").with(csrf()).with(user(social))
+        .contentType(MediaType.APPLICATION_JSON).content(comment("재밌네요", 5))).hasStatus(201)
+        .bodyJson().extractingPath("$.commenterName").isEqualTo("나");
   }
 
   @Test

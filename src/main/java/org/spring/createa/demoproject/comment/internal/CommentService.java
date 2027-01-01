@@ -3,10 +3,7 @@ package org.spring.createa.demoproject.comment.internal;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
-import org.spring.createa.demoproject.user.UserQueryService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -18,16 +15,16 @@ class CommentService {
   private static final String UNKNOWN_USER = "알 수 없음";
 
   private final CommentRepository commentRepository;
-  private final UserQueryService userQueryService;
 
-  public CommentService(CommentRepository commentRepository, UserQueryService userQueryService) {
+  public CommentService(CommentRepository commentRepository) {
     this.commentRepository = commentRepository;
-    this.userQueryService = userQueryService;
   }
 
   @Transactional
-  public CommentView addComment(String isbn13, String comment, int score, int userId) {
-    Comment newComment = commentRepository.save(new Comment(isbn13, comment, score, userId));
+  public CommentView addComment(String isbn13, String comment, int score, int userId,
+      String userName) {
+    Comment newComment = commentRepository.save(
+        new Comment(isbn13, comment, score, userId, userName));
     return toView(newComment, userId);
   }
 
@@ -46,7 +43,8 @@ class CommentService {
   /** @param viewerId 로그인하지 않았으면 null */
   @Transactional(readOnly = true)
   public List<CommentView> findCommentsByIsbn13(String isbn13, Integer viewerId) {
-    return toViews(commentRepository.findCommentsByIsbn13(isbn13), viewerId);
+    return commentRepository.findCommentsByIsbn13(isbn13).stream()
+        .map(comment -> toView(comment, viewerId)).toList();
   }
 
   @Transactional
@@ -90,19 +88,11 @@ class CommentService {
     return comment;
   }
 
-  private CommentView toView(Comment comment, int viewerId) {
-    return toViews(List.of(comment), viewerId).getFirst();
-  }
-
-  private List<CommentView> toViews(List<Comment> comments, Integer viewerId) {
-    Map<Integer, String> names = userQueryService.findNamesByIds(comments.stream()
-        .map(Comment::getCommenterId).filter(Objects::nonNull).collect(Collectors.toSet()));
-    return comments.stream()
-        .map(comment -> new CommentView(comment.getId(), comment.getIsbn13(), comment.getContent(),
-            comment.getScore(), comment.getLikes(),
-            names.getOrDefault(comment.getCommenterId(), UNKNOWN_USER),
-            viewerId != null && comment.getLikerIds().contains(viewerId),
-            viewerId != null && comment.isWrittenBy(viewerId)))
-        .toList();
+  private CommentView toView(Comment comment, Integer viewerId) {
+    return new CommentView(comment.getId(), comment.getIsbn13(), comment.getContent(),
+        comment.getScore(), comment.getLikes(),
+        Objects.requireNonNullElse(comment.getCommenterName(), UNKNOWN_USER),
+        viewerId != null && comment.getLikerIds().contains(viewerId),
+        viewerId != null && comment.isWrittenBy(viewerId));
   }
 }

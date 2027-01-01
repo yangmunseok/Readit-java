@@ -2,22 +2,17 @@ package org.spring.createa.demoproject.comment.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 import jakarta.validation.ConstraintViolationException;
 import java.util.Date;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.spring.createa.demoproject.ModuleTest;
-import org.spring.createa.demoproject.user.UserQueryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @ModuleTest
 public class CommentTest {
@@ -28,27 +23,23 @@ public class CommentTest {
   @Autowired
   CommentRepository commentRepository;
 
-  @MockitoBean
-  UserQueryService userQueryService;
-
   @Autowired
   JdbcTemplate jdbcTemplate;
 
   private static final int USER_ID = 1;
   private static final int ANOTHER_USER_ID = 2;
 
-  Comment comment = new Comment("9791198363510", "재밌네요", 3, null);
+  Comment comment = new Comment("9791198363510", "재밌네요", 3, null, null);
 
   @BeforeEach
   void init() {
     commentRepository.deleteAll();
-    when(userQueryService.findNamesByIds(any())).thenReturn(Map.of(USER_ID, "name"));
   }
 
   @Test
   void checkCommentPropertyExceptCommenter() {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     CommentView savedComment = commentService.findCommentById(savedCommentId,
         USER_ID);
@@ -62,7 +53,7 @@ public class CommentTest {
   @Test
   void checkCommenter() {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     CommentView savedComment = commentService.findCommentById(savedCommentId,
         USER_ID);
@@ -73,10 +64,9 @@ public class CommentTest {
   }
 
   @Test
-  @DisplayName("이름이 없는 회원이 쓴 리뷰도 보여준다")
-  void showsReviewsOfNamelessUser() {
-    commentService.addComment(comment.getIsbn13(), comment.getContent(), comment.getScore(),
-        ANOTHER_USER_ID);
+  @DisplayName("작성자 이름이 저장되지 않은 예전 리뷰도 보여준다")
+  void showsReviewsWithoutName() {
+    commentRepository.save(comment);
 
     assertThat(commentService.findCommentsByIsbn13(comment.getIsbn13(), USER_ID))
         .extracting(CommentView::commenterName).containsExactly("알 수 없음");
@@ -86,7 +76,7 @@ public class CommentTest {
   @DisplayName("작성일이 저장되고, 수정해도 바뀌지 않는다")
   void keepsCreatedAt() {
     int id = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
     Date createdAt = commentRepository.findCommentById(id).getCreatedAt();
     assertThat(createdAt).isNotNull();
 
@@ -99,7 +89,7 @@ public class CommentTest {
   @ValueSource(ints = {1, 3, 5})
   void checkValidScore(int score) {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     CommentView patchedComment = commentService.patchComment(savedCommentId, null, score, USER_ID);
     assertThat(patchedComment.score()).isEqualTo(score);
@@ -109,7 +99,7 @@ public class CommentTest {
   @ValueSource(ints = {0, 6})
   void checkInvalidScore(int score) {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     assertThatThrownBy(
         () -> commentService.patchComment(savedCommentId, null, score, USER_ID)).isInstanceOf(
@@ -119,7 +109,7 @@ public class CommentTest {
   @Test
   void checkPatchComment() {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     commentService.patchComment(savedCommentId, "안녕", 5, USER_ID);
 
@@ -131,7 +121,7 @@ public class CommentTest {
   @Test
   void checkDeleteComment() {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     commentService.deleteCommentById(savedCommentId, USER_ID);
 
@@ -144,7 +134,7 @@ public class CommentTest {
   @Test
   void CheckUnAuthorizedPatchComment() {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     assertThatThrownBy(
         () -> commentService.patchComment(savedCommentId, "haha! I hacked your comment", 5,
@@ -155,7 +145,7 @@ public class CommentTest {
   @Test
   void CheckUnAuthorizedDeleteComment() {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     assertThatThrownBy(
         () -> commentService.deleteCommentById(savedCommentId, ANOTHER_USER_ID)).isInstanceOf(
@@ -166,7 +156,7 @@ public class CommentTest {
   @ValueSource(ints = {1, 3})
   void checkLike(int repeat) {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     for (int i = 0; i < repeat; i++) {
       commentService.likeOrUnlikeComment(savedCommentId, USER_ID);
@@ -182,7 +172,7 @@ public class CommentTest {
   @DisplayName("좋아요는 기존 테이블의 컬럼(like_id = 댓글, liker_id = 사용자)에 저장된다")
   void likeUsesExistingColumns() {
     int commentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     commentService.likeOrUnlikeComment(commentId, USER_ID);
 
@@ -196,7 +186,7 @@ public class CommentTest {
   @ValueSource(ints = {2, 4})
   void checkDoubleLike(int repeat) {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     for (int i = 0; i < repeat; i++) {
       commentService.likeOrUnlikeComment(savedCommentId, USER_ID);
@@ -211,7 +201,7 @@ public class CommentTest {
   @ValueSource(ints = {1, 3})
   void checkComplexLike(int repeat) {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     for (int i = 0; i < repeat; i++) {
       commentService.likeOrUnlikeComment(savedCommentId, USER_ID);
@@ -230,7 +220,7 @@ public class CommentTest {
   @ValueSource(ints = {2, 4})
   void checkComplexDoubleLike(int repeat) {
     int savedCommentId = commentService.addComment(comment.getIsbn13(), comment.getContent(),
-        comment.getScore(), USER_ID).id();
+        comment.getScore(), USER_ID, "name").id();
 
     for (int i = 0; i < repeat; i++) {
       commentService.likeOrUnlikeComment(savedCommentId, USER_ID);

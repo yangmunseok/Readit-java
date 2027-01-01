@@ -53,6 +53,6 @@ class RecommendationApiTest {
   }
 
   private MvcTestResult get(String uri) {
-    return mvc.get().uri(uri).with(loginAs(USER_ID)).exchange();
+    return mvc.get().uri(uri).with(loginAs(USER_ID, "독자")).exchange();
   }
 }

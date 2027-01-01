@@ -45,7 +45,7 @@ loads: export it or use the IDE run configuration.
   migrations.
 - Tests of one module live in its package and use `@ModuleTest`, which starts only that module (Spring Modulith's
   `@ApplicationModuleTest`). Replace beans of other modules with `@MockitoBean`, never use their `internal` package, and
-  log in with `LoginAs.loginAs(id)`. `SecurityConfig` belongs to `user`, so elsewhere Spring Boot's default security
+  log in with `LoginAs.loginAs(id, nickname)`. `SecurityConfig` belongs to `user`, so elsewhere Spring Boot's default security
   applies: test access rules, and behaviour that needs several modules, in `AppIntegrationTest` in the root package. Tests
   of the whole app mock the external API clients, not the services.
 - Other Spring context tests need `@ActiveProfiles("test")`; `@ModuleTest` includes it. The profile selects `CSVPopularBookProvider` (CSV files in
@@ -57,9 +57,9 @@ loads: export it or use the IDE run configuration.
 
 **Modules** are the direct subpackages of `org.spring.createa.demoproject`:
 
-- `user`: accounts, login and the security configuration. Depends on no other module.
+- `user`: accounts, login and the security configuration. Depends on no other module, and none depends on it.
 - `book`: search, details, ranking, recommendations and libraries. Depends on no other module.
-- `comment`: reviews and likes. Depends on `user` only, for the names of the writers, and has no public API.
+- `comment`: reviews and likes. Depends on no other module and has no public API.
 - `history`: which books each user viewed; the latest 10 feed the recommendations. Depends on `book` only, for its event.
 - `web`: endpoints that combine modules (recommendations) and the addresses of the React pages. No module may depend on it.
 
@@ -114,11 +114,13 @@ user data there.
 
 **The logged-in user:** the `User` entity (password hash, email) stays inside `user.internal`. Controllers take
 `@LoginUserId int userId`, or `Integer` on public endpoints, where it is null without a login. It lives in the root package and reads only
-the id of the principal, so a module needs no dependency on `user` for it. Pass the id on to services; do not read
+the id of the principal, so a module needs no dependency on `user` for it. `@LoginUserName` gives the nickname; never use `Principal.getName()`,
+which is the provider's account id after an OIDC login. Pass the id on to services; do not read
 `SecurityContextHolder` there. Do not bind request data to an entity or to anything
 kept in the session; `UserBindingTest` covers this, so extend it when adding handlers.
 
-- `comment` stores plain user ids and gets names from `UserQueryService`. `CommentService` returns `CommentView`, whose
+- `comment` stores plain user ids and the name the writer had then. A feature for changing names must publish an event so that
+  `comment` can update them. `CommentService` returns `CommentView`, whose
   `liked` and `mine` depend on the viewer.
 - `history` stores one `viewed_books` row per user and book, also by plain user id.
 

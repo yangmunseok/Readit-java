@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.spring.createa.demoproject.Isbn13;
 import org.spring.createa.demoproject.LoginUserId;
+import org.spring.createa.demoproject.LoginUserName;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -41,8 +42,10 @@ public class CommentApiController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  CommentView create(@RequestBody @Valid CreateRequest body, @LoginUserId int userId) {
-    return commentService.addComment(body.isbn13(), body.content(), body.score(), userId);
+  CommentView create(@RequestBody @Valid CreateRequest body, @LoginUserId int userId,
+      @LoginUserName String userName) {
+    return commentService.addComment(body.isbn13(), body.content(), body.score(), userId,
+        userName);
   }
 
   /** 보내지 않은 항목은 바꾸지 않는다. */

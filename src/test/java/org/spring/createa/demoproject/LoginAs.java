@@ -11,21 +11,27 @@ public final class LoginAs {
   private LoginAs() {
   }
 
-  public static RequestPostProcessor loginAs(int userId) {
-    return authentication(new TestingAuthenticationToken(new Principal(userId), null, "USER"));
+  public static RequestPostProcessor loginAs(int userId, String nickname) {
+    return authentication(new TestingAuthenticationToken(new Principal(userId, nickname), null, "USER"));
   }
 
-  /** {@link LoginUserId}는 principal의 id를 읽는다. */
+  /** {@link LoginUserId}와 {@link LoginUserName}이 읽는 값만 담는다. */
   public static class Principal {
 
     private final int id;
+    private final String nickname;
 
-    Principal(int id) {
+    Principal(int id, String nickname) {
       this.id = id;
+      this.nickname = nickname;
     }
 
     public int getId() {
       return id;
+    }
+
+    public String getNickname() {
+      return nickname;
     }
   }
 }

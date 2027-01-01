@@ -28,6 +28,11 @@ public class UserPrincipal implements UserDetails, OidcUser {
     return user.getId();
   }
 
+  /** {@link org.spring.createa.demoproject.LoginUserName}이 읽는다. */
+  public String getNickname() {
+    return user.getName();
+  }
+
   public UserSummary getSummary() {
     return new UserSummary(user.getId(), user.getName());
   }

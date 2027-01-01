@@ -1,12 +1,9 @@
 package org.spring.createa.demoproject.comment.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.spring.createa.demoproject.LoginAs.loginAs;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,11 +11,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.spring.createa.demoproject.ModuleTest;
-import org.spring.createa.demoproject.user.UserQueryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -35,13 +30,10 @@ class CommentApiTest {
   CommentService commentService;
   @Autowired
   CommentRepository commentRepository;
-  @MockitoBean
-  UserQueryService userQueryService;
 
   @BeforeEach
   void init() {
     commentRepository.deleteAll();
-    when(userQueryService.findNamesByIds(any())).thenReturn(Map.of(ME, "나", OTHER, "남"));
   }
 
   @Test
@@ -67,7 +59,7 @@ class CommentApiTest {
   @Test
   @DisplayName("좋아요 표시는 누른 사람에게만 보이고, 다시 누르면 취소된다")
   void likeToggle() {
-    int id = commentService.addComment(ISBN, "남의 리뷰", 3, OTHER).id();
+    int id = commentService.addComment(ISBN, "남의 리뷰", 3, OTHER, "남").id();
     String like = "/api/comments/" + id + "/like";
 
     assertThat(send(HttpMethod.POST, like, "")).bodyJson().extractingPath("$").asMap()
@@ -80,7 +72,7 @@ class CommentApiTest {
   @Test
   @DisplayName("남의 리뷰는 고치거나 지울 수 없고, 없는 리뷰는 404다")
   void commentErrors() {
-    int id = commentService.addComment(ISBN, "남의 리뷰", 3, OTHER).id();
+    int id = commentService.addComment(ISBN, "남의 리뷰", 3, OTHER, "남").id();
 
     assertThat(send(HttpMethod.PATCH, "/api/comments/" + id, "{\"score\": 1}")).hasStatus(403);
     assertThat(send(HttpMethod.DELETE, "/api/comments/" + id, "")).hasStatus(403).bodyJson()
@@ -118,11 +110,11 @@ class CommentApiTest {
   }
 
   private MvcTestResult get(String uri) {
-    return mvc.get().uri(uri).with(loginAs(ME)).exchange();
+    return mvc.get().uri(uri).with(loginAs(ME, "나")).exchange();
   }
 
   private MvcTestResult send(HttpMethod method, String uri, String body) {
-    return mvc.method(method).uri(uri).with(csrf()).with(loginAs(ME))
+    return mvc.method(method).uri(uri).with(csrf()).with(loginAs(ME, "나"))
         .contentType(MediaType.APPLICATION_JSON).content(body).exchange();
   }
 
