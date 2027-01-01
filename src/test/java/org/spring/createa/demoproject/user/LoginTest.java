@@ -9,17 +9,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
+import org.spring.createa.demoproject.ModuleTest;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
 import org.spring.createa.demoproject.user.internal.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -27,9 +24,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** 브라우저처럼 로그인하지 않은 세션에서 CSRF 토큰을 받아 요청한다. */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
+@ModuleTest
 class LoginTest {
 
   @Autowired
@@ -40,14 +35,11 @@ class LoginTest {
   UserService userService;
   @MockitoSpyBean
   UserRepository userRepository;
-  @Autowired
-  CommentRepository commentRepository;
 
   MockHttpSession session = new MockHttpSession();
 
   @BeforeEach
   void init() {
-    commentRepository.deleteAll();
     userRepository.deleteAll();
   }
 

@@ -1,4 +1,4 @@
-package org.spring.createa.demoproject.web;
+package org.spring.createa.demoproject;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

@@ -9,25 +9,20 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
+import org.spring.createa.demoproject.ModuleTest;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
 import org.spring.createa.demoproject.user.internal.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
+@ModuleTest
 public class RegisterTest {
 
   @Autowired
@@ -40,13 +35,10 @@ public class RegisterTest {
   @Autowired
   UserRepository userRepository;
   @Autowired
-  CommentRepository commentRepository;
-  @Autowired
   PasswordEncoder passwordEncoder;
 
   @BeforeEach
   void init() {
-    commentRepository.deleteAll();
     userRepository.deleteAll();
   }
 

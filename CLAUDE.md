@@ -43,7 +43,11 @@ loads: export it or use the IDE run configuration.
 - `SPRING_PROFILES_ACTIVE` selects the profile; do not set `spring.profiles.active` in a properties file. Without it the
   app uses `dev` (MySQL). The `Dockerfile` sets `prod` (PostgreSQL). Schema comes from `ddl-auto=update`; there are no
   migrations.
-- Spring context tests need `@ActiveProfiles("test")`. It selects `CSVPopularBookProvider` (CSV files in
+- Tests of one module live in its package and use `@ModuleTest`, which starts only that module (Spring Modulith's
+  `@ApplicationModuleTest`). Replace beans of other modules with `@MockitoBean`, never use their `internal` package, and
+  log in with `LoginAs.loginAs(id, name)`. `SecurityConfig` belongs to `user`, so elsewhere Spring Boot's default security
+  applies: test access rules, and behaviour that needs several modules, in `AppIntegrationTest` in the root package.
+- Other Spring context tests need `@ActiveProfiles("test")`; `@ModuleTest` includes it. The profile selects `CSVPopularBookProvider` (CSV files in
   `src/test/resources/csv`) over the API-backed `Data4LibraryPopularBookProvider`.
 - `src/test/resources/application.properties` configures H2 and replaces the main file rather than merging with it, so
   new properties must be added to both.

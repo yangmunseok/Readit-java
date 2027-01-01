@@ -10,17 +10,13 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.comment.CommentService;
-import org.spring.createa.demoproject.comment.CommentView;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
+import org.spring.createa.demoproject.ModuleTest;
 import org.spring.createa.demoproject.user.internal.CustomOidcUserService;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.spring.createa.demoproject.user.internal.UserRepository;
 import org.spring.createa.demoproject.user.internal.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -28,15 +24,10 @@ import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.core.OAuth2AccessToken.TokenType;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
+@ModuleTest
 class SocialLoginTest {
-
-  static final String ISBN = "9791198363510";
 
   @Autowired
   CustomOidcUserService oidcUserService;
@@ -45,38 +36,19 @@ class SocialLoginTest {
   @Autowired
   UserRepository userRepository;
   @Autowired
-  CommentService commentService;
-  @Autowired
-  CommentRepository commentRepository;
-  @Autowired
   MockMvcTester mvc;
 
   @BeforeEach
   void init() {
-    commentRepository.deleteAll();
     userRepository.deleteAll();
   }
 
   @Test
-  @DisplayName("닉네임을 받지 못하면 임시 이름으로 가입하고, 리뷰 목록도 정상적으로 열린다")
+  @DisplayName("닉네임을 받지 못하면 임시 이름으로 가입한다")
   void registersWithTemporaryName() {
     UserSummary user = login("1", "reader@mail.com", null);
 
     assertThat(user.name()).matches("독자\\d{4,}");
-    commentService.addComment(ISBN, "재밌네요", 5, user.id());
-    assertThat(commentService.findCommentsByIsbn13(ISBN, user.id()))
-        .extracting(CommentView::commenterName).containsExactly(user.name());
-  }
-
-  @Test
-  @DisplayName("이름 없이 저장된 기존 회원이 쓴 리뷰도 보여준다")
-  void showsReviewsOfNamelessUser() {
-    User nameless = userRepository.save(
-        new User("old@mail.com", null, "USER", "kakao", null));
-    commentService.addComment(ISBN, "재밌네요", 5, nameless.getId());
-
-    assertThat(commentService.findCommentsByIsbn13(ISBN, nameless.getId()))
-        .extracting(CommentView::commenterName).containsExactly("알 수 없음");
   }
 
   @Test
