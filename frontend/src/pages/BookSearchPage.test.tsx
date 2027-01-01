@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
-import type { Book } from '@/features/book/api'
+import type { Book } from '@/features/catalog/api'
 import { BookSearchPage } from './BookSearchPage'
 
 const almond = { isbn13: '9788936434267', title: '아몬드', author: '손원평', publisher: '창비', publicationYear: '2017' } as Book

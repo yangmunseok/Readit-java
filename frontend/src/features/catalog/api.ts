@@ -1,0 +1,53 @@
+import { skipToken, useQuery } from '@tanstack/react-query'
+import { api } from '@/lib/api'
+
+export type Book = {
+  isbn13: string
+  title: string
+  subtitle: string | null
+  author: string | null
+  publisher: string | null
+  publicationYear: string | null
+  description: string | null
+  imageUrl: string | null
+  ranking: number | null
+}
+
+export function useBook(isbn13: string) {
+  return useQuery({
+    queryKey: ['books', isbn13],
+    queryFn: () => api.get<Book>(`/api/books/${encodeURIComponent(isbn13)}`),
+    staleTime: Infinity,
+  })
+}
+
+export type SearchResult = { books: Book[]; totalPages: number }
+
+export function useSearchBooks(query: string, page: number) {
+  return useQuery({
+    queryKey: ['books', 'search', query, page],
+    queryFn: () => api.get<SearchResult>(`/api/books?${new URLSearchParams({ query, page: String(page) })}`),
+    staleTime: Infinity,
+  })
+}
+
+/** 대출이 많은 순서로 100권. 순위는 하루에 한 번 바뀐다. 분야를 아직 모르면 null을 넘겨 요청을 미룬다. */
+export function usePopularBooks(category: string | null = 'TOTAL') {
+  return useQuery({
+    queryKey: ['books', 'popular', category],
+    queryFn: category
+      ? () => api.get<Book[]>(`/api/books/popular?${new URLSearchParams({ category })}`)
+      : skipToken,
+    staleTime: Infinity,
+  })
+}
+
+export type Category = { code: string; name: string }
+
+export function useCategories() {
+  return useQuery({
+    queryKey: ['books', 'categories'],
+    queryFn: () => api.get<Category[]>('/api/books/categories'),
+    staleTime: Infinity,
+  })
+}

@@ -3,11 +3,11 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
-import type { Comment } from '@/features/comment/api'
+import type { Review } from '@/features/review/api'
 import { BookDetailPage } from './BookDetailPage'
 
 const ISBN = '9788936434267'
-const mine: Comment = {
+const mine: Review = {
   id: 1,
   isbn13: ISBN,
   content: '내가 쓴 리뷰',
@@ -17,9 +17,9 @@ const mine: Comment = {
   liked: false,
   mine: true,
 }
-const others: Comment = { ...mine, id: 2, content: '남이 쓴 리뷰', score: 5, commenterName: '남', mine: false }
+const others: Review = { ...mine, id: 2, content: '남이 쓴 리뷰', score: 5, commenterName: '남', mine: false }
 
-let comments: Comment[]
+let reviews: Review[]
 let loggedIn: boolean
 let requests: { method: string; url: string; body: unknown }[]
 
@@ -46,23 +46,23 @@ function fakeServer(url: string, init: RequestInit = {}): Response {
   }
   if (url.startsWith('/api/books/')) return Response.json({ detail: '책을 찾을 수 없습니다.' }, { status: 404 })
   if (url.endsWith('/like')) {
-    comments = comments.map((c) => (c.id === id ? { ...c, liked: true, likes: c.likes + 1 } : c))
+    reviews = reviews.map((c) => (c.id === id ? { ...c, liked: true, likes: c.likes + 1 } : c))
     return Response.json({})
   }
   if (method === 'POST') {
     if (!body.score) return Response.json({ detail: '별점을 선택해 주세요.' }, { status: 400 })
-    comments = [...comments, { ...mine, ...body, id: 3 }]
+    reviews = [...reviews, { ...mine, ...body, id: 3 }]
     return Response.json({}, { status: 201 })
   }
   if (method === 'PATCH') {
-    comments = comments.map((c) => (c.id === id ? { ...c, ...body } : c))
+    reviews = reviews.map((c) => (c.id === id ? { ...c, ...body } : c))
     return Response.json({})
   }
   if (method === 'DELETE') {
-    comments = comments.filter((c) => c.id !== id)
+    reviews = reviews.filter((c) => c.id !== id)
     return new Response(null, { status: 204 })
   }
-  return Response.json(comments)
+  return Response.json(reviews)
 }
 
 function renderPage(isbn13 = ISBN) {
@@ -84,7 +84,7 @@ async function review(content: string) {
 
 beforeEach(() => {
   loggedIn = true
-  comments = [mine, others]
+  reviews = [mine, others]
   requests = []
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => fakeServer(url, init))
 })
@@ -171,7 +171,7 @@ test('좋아요를 누르면 눌린 상태와 개수가 바뀐다', async () => 
 
 test('로그인하지 않았으면 리뷰는 읽을 수 있지만, 쓰는 칸 대신 로그인을 안내한다', async () => {
   loggedIn = false
-  comments = [others]
+  reviews = [others]
   renderPage()
 
   expect(await screen.findByText('남이 쓴 리뷰')).toBeInTheDocument()

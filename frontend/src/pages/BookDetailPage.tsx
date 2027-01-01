@@ -4,13 +4,13 @@ import { Section } from '@/components/layout/Section'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { Button } from '@/components/ui/button'
-import { useBook } from '@/features/book/api'
-import { BookSummary } from '@/features/book/BookSummary'
-import { LibraryFinder } from '@/features/book/LibraryFinder'
-import { PopularSidebar } from '@/features/book/PopularSidebar'
-import { CommentSection } from '@/features/comment/CommentSection'
-import { ScoreBreakdown } from '@/features/comment/ScoreBreakdown'
-import { ScoreSummary } from '@/features/comment/ScoreSummary'
+import { useBook } from '@/features/catalog/api'
+import { BookSummary } from '@/features/catalog/BookSummary'
+import { LibraryFinder } from '@/features/library/LibraryFinder'
+import { PopularSidebar } from '@/features/catalog/PopularSidebar'
+import { ReviewSection } from '@/features/review/ReviewSection'
+import { ScoreBreakdown } from '@/features/review/ScoreBreakdown'
+import { ScoreSummary } from '@/features/review/ScoreSummary'
 
 export function BookDetailPage() {
   const { isbn13 = '' } = useParams()
@@ -68,7 +68,7 @@ export function BookDetailPage() {
           </Section>
           <Section id="reviews" title="리뷰">
             <ScoreBreakdown isbn13={isbn13} />
-            <CommentSection isbn13={isbn13} />
+            <ReviewSection isbn13={isbn13} />
           </Section>
         </main>
         {/* 바닥글까지 선이 이어지도록 바닥글의 위 여백만큼 늘린다. */}

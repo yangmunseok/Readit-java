@@ -5,7 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
+import org.spring.createa.demoproject.review.internal.ReviewRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,13 +26,13 @@ public class ReaditTests {
   @Autowired
   UserRepository userRepository;
   @Autowired
-  CommentRepository commentRepository;
+  ReviewRepository reviewRepository;
 
   User user = new User("tester@mail.com", "user", "user", "local", "pass");
 
   @BeforeEach
   void init() {
-    commentRepository.deleteAll();
+    reviewRepository.deleteAll();
     userRepository.deleteAll();
     userRepository.save(user);
   }

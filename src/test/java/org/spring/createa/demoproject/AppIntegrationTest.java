@@ -14,17 +14,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.spring.createa.demoproject.book.Book;
-import org.spring.createa.demoproject.book.BookRecommendationService;
-import org.spring.createa.demoproject.book.internal.client.data4library.Data4LibraryServiceApi;
-import org.spring.createa.demoproject.book.internal.client.data4library.SearchDetailResponse;
-import org.spring.createa.demoproject.book.internal.client.data4library.SearchLibrariesResponse;
-import org.spring.createa.demoproject.book.internal.client.kakao.KakaoBookSearchApi;
-import org.spring.createa.demoproject.book.internal.client.kakao.KakaoSearchBookResponse;
-import org.spring.createa.demoproject.comment.internal.Comment;
-import org.spring.createa.demoproject.comment.internal.CommentRepository;
-import org.spring.createa.demoproject.history.ViewHistoryService;
-import org.spring.createa.demoproject.history.internal.ViewedBookRepository;
+import org.spring.createa.demoproject.catalog.Book;
+import org.spring.createa.demoproject.catalog.SimilarBookService;
+import org.spring.createa.demoproject.catalog.internal.client.data4library.Data4LibraryServiceApi;
+import org.spring.createa.demoproject.catalog.internal.client.data4library.SearchDetailResponse;
+import org.spring.createa.demoproject.catalog.internal.client.kakao.KakaoBookSearchApi;
+import org.spring.createa.demoproject.catalog.internal.client.kakao.KakaoSearchBookResponse;
+import org.spring.createa.demoproject.library.internal.LibrarySearchApi;
+import org.spring.createa.demoproject.library.internal.SearchLibrariesResponse;
+import org.spring.createa.demoproject.recommendation.internal.ViewedBookRepository;
+import org.spring.createa.demoproject.review.internal.Review;
+import org.spring.createa.demoproject.review.internal.ReviewRepository;
 import org.spring.createa.demoproject.user.internal.User;
 import org.spring.createa.demoproject.user.internal.UserPrincipal;
 import org.spring.createa.demoproject.user.internal.UserRepository;
@@ -53,19 +53,19 @@ public class AppIntegrationTest {
   @Autowired
   JsonMapper jsonMapper;
   @Autowired
-  ViewHistoryService viewHistoryService;
-  @Autowired
-  CommentRepository commentRepository;
+  ReviewRepository reviewRepository;
   @Autowired
   ViewedBookRepository viewedBookRepository;
   @Autowired
   UserRepository userRepository;
   @MockitoBean
-  BookRecommendationService bookRecommendationService;
+  SimilarBookService similarBookService;
   @MockitoBean
   KakaoBookSearchApi kakaoBookSearchApi;
   @MockitoBean
   Data4LibraryServiceApi data4LibraryServiceApi;
+  @MockitoBean
+  LibrarySearchApi librarySearchApi;
 
   User me;
   Book book = new Book(ISBN, "아몬드", null, "손원평", "창비", "2017", "설명",
@@ -73,7 +73,7 @@ public class AppIntegrationTest {
 
   @BeforeEach
   void init() {
-    commentRepository.deleteAll();
+    reviewRepository.deleteAll();
     viewedBookRepository.deleteAll();
     userRepository.deleteAll();
     me = userRepository.save(new User("me@mail.com", "나", "USER", "local", "secret-hash"));
@@ -89,8 +89,8 @@ public class AppIntegrationTest {
   void unauthorized(String method, String uri) {
     assertThat(mvc.method(HttpMethod.valueOf(method)).uri(uri).with(csrf())
         .accept(MediaType.TEXT_HTML).contentType(MediaType.APPLICATION_JSON)
-        .content(comment("재밌네요", 5))).hasStatus(401).body().isEmpty();
-    assertThat(commentRepository.count()).isZero();
+        .content(review("재밌네요", 5))).hasStatus(401).body().isEmpty();
+    assertThat(reviewRepository.count()).isZero();
   }
 
   @Test
@@ -98,7 +98,7 @@ public class AppIntegrationTest {
   void anonymousBooks() {
     when(kakaoBookSearchApi.searchBook(any(), any(), any(), any())).thenReturn(jsonMapper.readValue(
         "{\"meta\": {\"pageable_count\": 0}, \"documents\": []}", KakaoSearchBookResponse.class));
-    when(data4LibraryServiceApi.searchLibraries(any(), any(), any(), any(), any())).thenReturn(
+    when(librarySearchApi.searchLibraries(any(), any(), any(), any(), any())).thenReturn(
         jsonMapper.readValue("{\"response\": {\"libs\": []}}", SearchLibrariesResponse.class));
 
     for (String uri : List.of("/api/books?query=a", "/api/books/popular", "/api/books/categories",
@@ -110,11 +110,11 @@ public class AppIntegrationTest {
 
   @Test
   @DisplayName("로그인하지 않아도 리뷰를 읽을 수 있고, 내 리뷰나 좋아요로 표시되지 않는다")
-  void anonymousComments() {
-    Comment written = new Comment(ISBN, "재밌네요", 5, me.getId(), "나");
+  void anonymousReviews() {
+    Review written = new Review(ISBN, "재밌네요", 5, me.getId(), "나");
     written.setLikes(1);
     written.getLikerIds().add(me.getId());
-    commentRepository.save(written);
+    reviewRepository.save(written);
 
     assertThat(mvc.get().uri("/api/comments?isbn13=" + ISBN)).hasStatusOk().bodyJson()
         .extractingPath("$[0]").asMap().containsEntry("commenterName", "나")
@@ -127,7 +127,7 @@ public class AppIntegrationTest {
     UserPrincipal social = UserPrincipal.builder().user(me).name("1234567890").build();
 
     assertThat(mvc.post().uri("/api/comments").with(csrf()).with(user(social))
-        .contentType(MediaType.APPLICATION_JSON).content(comment("재밌네요", 5))).hasStatus(201)
+        .contentType(MediaType.APPLICATION_JSON).content(review("재밌네요", 5))).hasStatus(201)
         .bodyJson().extractingPath("$.commenterName").isEqualTo("나");
   }
 
@@ -137,7 +137,7 @@ public class AppIntegrationTest {
     MockHttpSession session = new MockHttpSession();
     var csrf = jsonMapper.readTree(mvc.get().uri("/api/csrf").session(session).with(user(principal(me)))
         .exchange().getResponse().getContentAsString());
-    String body = comment("재밌네요", 5);
+    String body = review("재밌네요", 5);
 
     assertThat(mvc.post().uri("/api/comments").session(session).with(user(principal(me)))
         .contentType(MediaType.APPLICATION_JSON).content(body)).hasStatus(403);
@@ -149,11 +149,11 @@ public class AppIntegrationTest {
   @Test
   @DisplayName("책을 조회하면 기록되고 추천에 쓰인다")
   void detailAndRecommendations() {
-    when(bookRecommendationService.recommendBooks(List.of(ISBN))).thenReturn(List.of(book));
+    when(similarBookService.findSimilarBooks(List.of(ISBN))).thenReturn(List.of(book));
 
     assertThat(get("/api/books/" + ISBN)).hasStatusOk().bodyJson()
         .extractingPath("$.title").isEqualTo("아몬드");
-    assertThat(viewHistoryService.findRecentIsbns(me.getId())).containsExactly(ISBN);
+    assertThat(viewedBookRepository.findByUserIdAndIsbn13(me.getId(), ISBN)).isPresent();
     assertThat(get("/api/recommendations")).hasStatusOk().bodyJson()
         .extractingPath("$[0].isbn13").isEqualTo(ISBN);
   }
@@ -177,7 +177,7 @@ public class AppIntegrationTest {
     return mvc.get().uri(uri).with(user(principal(me))).exchange();
   }
 
-  private String comment(String content, Integer score) {
+  private String review(String content, Integer score) {
     return "{\"isbn13\": \"%s\", \"content\": \"%s\", \"score\": %s}"
         .formatted(ISBN, content, score);
   }
